@@ -391,7 +391,7 @@
           <div>
             <div class="section-kicker" style="color:#e7c987">خطوتك القادمة</div>
             <h2>ابدأ رحلتك في المعرفة القانونية</h2>
-            <p>هذه الواجهة التعريفية جاهزة للتطوير وربطها لاحقًا بالمكتبة الإلكترونية وصفحات تسجيل الدخول والموارد الفعلية.</p>
+            <p>المنصة متصلة الآن بقاعدة بيانات مركزية ومكتبة إلكترونية قابلة للتحديث من لوحة الإدارة.</p>
           </div>
           <a class="btn btn-primary" href="#home">العودة إلى الأعلى <span aria-hidden="true">↑</span></a>
         </div>
@@ -450,13 +450,13 @@
                 <input id="signupConfirm" type="password" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password" required minlength="6">
               </div>
             </div>
-            <div class="signup-security-note"><span aria-hidden="true">▣</span><div>استخدم بريداً إلكترونياً صحيحاً، واختر كلمة مرور يصعب تخمينها. في النسخة الحالية تُحفظ الحسابات على هذا المتصفح فقط إلى حين ربط قاعدة البيانات.</div></div>
+            <div class="signup-security-note"><span aria-hidden="true">▣</span><div>استخدم بريداً إلكترونياً صحيحاً، واختر كلمة مرور يصعب تخمينها. تُدار الحسابات بأمان عبر خدمة المصادقة في المنصة.</div></div>
             <p class="auth-message" id="signupMessage" role="status"></p>
             <button class="btn btn-primary signup-submit" type="submit">إنشاء الحساب <span aria-hidden="true">←</span></button>
             <div class="signup-divider">لديك حساب بالفعل؟</div>
             <p class="auth-switch" style="margin-top:5px">يمكنك <button type="button" id="showLogin">تسجيل الدخول</button> بدلاً من ذلك.</p>
           </form>
-          <p class="login-footnote">هذه مرحلة تجريبية: الحسابات تُحفظ في هذا المتصفح فقط. يلزم ربط قاعدة بيانات وخدمة تحقق بالبريد قبل استخدام حسابات حقيقية.</p>
+          <p class="login-footnote">تُدار حسابات المستخدمين عبر خدمة المصادقة المركزية. قد يُطلب منك تأكيد بريدك الإلكتروني قبل تسجيل الدخول.</p>
         </div>
       </div>
     </section>
@@ -519,7 +519,7 @@
           </div>
           <div id="folderBookList"></div>
         </div>
-        <div class="library-disclaimer">تنبيه: هذه نسخة أولية تجريبية. المجلدات ظاهرة الآن، أما ملفات الكتب والمصادر الفعلية فتحتاج إلى إضافتها وربطها بلوحة إدارة.</div>
+        <div class="library-disclaimer">تُعرض هنا الكتب المنشورة من لوحة الإدارة، وتُفتح ملفات PDF عبر روابط مؤقتة وآمنة.</div>
       </div>
     </section>
 
@@ -532,46 +532,53 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // إعداد الاتصال: المفتاح المنشور فقط، ولا تضع هنا service_role مطلقاً.
+    const SUPABASE_URL = 'https://apanmhqhhhaafklpzdud.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_1DDVgADmMrzil43l5h-KKQ_okJ7CZqj';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const menuToggle = document.getElementById('menuToggle');
     const mainNav = document.getElementById('mainNav');
-    if (menuToggle) {
+    if (menuToggle && mainNav) {
       menuToggle.addEventListener('click', () => {
         const isOpen = mainNav.classList.toggle('open');
         menuToggle.setAttribute('aria-expanded', String(isOpen));
         menuToggle.textContent = isOpen ? '✕' : '☰';
       });
-    }
-    mainNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
+      mainNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
         mainNav.classList.remove('open');
         menuToggle.setAttribute('aria-expanded', 'false');
         menuToggle.textContent = '☰';
-      });
-    });
+      }));
+    }
     document.getElementById('year').textContent = new Date().getFullYear();
 
     const loginScreen = document.getElementById('loginScreen');
     const libraryScreen = document.getElementById('libraryScreen');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const loginError = document.getElementById('loginError');
+    const signupMessage = document.getElementById('signupMessage');
+    const folderNames = {
+      civil: 'القانون المدني', criminal: 'القانون الجنائي',
+      sharia: 'الشريعة الإسلامية', research: 'البحوث والمراجع العامة'
+    };
+    let currentUser = null;
+    let booksCache = [];
+    let favoritesSet = new Set();
+    let activeFolderKey = null;
+
     function showView(view) {
       document.body.classList.toggle('app-mode', view !== 'landing');
       loginScreen.classList.toggle('active', view === 'login');
       libraryScreen.classList.toggle('active', view === 'library');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    document.querySelectorAll('[data-view]').forEach(button => {
-      button.addEventListener('click', event => {
-        event.preventDefault();
-        showView(button.dataset.view);
-      });
-    });
-
-    const loginForm = document.getElementById('loginForm');
-    const signupForm = document.getElementById('signupForm');
-    const loginError = document.getElementById('loginError');
-    const signupMessage = document.getElementById('signupMessage');
-    const USERS_KEY = 'sudanslaw_accounts_v1';
-    const SESSION_KEY = 'sudanslaw_session_v1';
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', event => {
+      event.preventDefault(); showView(button.dataset.view);
+    }));
 
     function setAuthMode(mode) {
       const signup = mode === 'signup';
@@ -584,88 +591,74 @@
       document.getElementById('authDescription').textContent = signup
         ? 'أدخل بياناتك لإنشاء حساب في منصة سودانس لاو.'
         : 'سجّل الدخول للوصول إلى المجلدات والكتب والمصادر القانونية.';
-      loginError.textContent = '';
-      signupMessage.textContent = '';
+      loginError.textContent = ''; signupMessage.textContent = '';
       signupMessage.classList.remove('error');
     }
     document.getElementById('showSignup').addEventListener('click', () => setAuthMode('signup'));
     document.getElementById('showLogin').addEventListener('click', () => setAuthMode('login'));
 
-    function readAccounts() {
-      try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); }
-      catch (_) { return []; }
+    function showMessage(element, message, isError = false) {
+      element.textContent = message;
+      element.classList.toggle('error', isError);
+      if (element === loginError) element.style.color = isError ? '' : '#18794e';
     }
-    async function hashPassword(password, saltHex) {
-      if (!window.crypto || !crypto.subtle) throw new Error('SECURE_CONTEXT_REQUIRED');
-      const salt = saltHex ? Uint8Array.from(saltHex.match(/.{1,2}/g).map(x => parseInt(x, 16))) : crypto.getRandomValues(new Uint8Array(16));
-      const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, keyMaterial, 256);
-      const hash = Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
-      const saltString = Array.from(salt, b => b.toString(16).padStart(2, '0')).join('');
-      return { hash, salt: saltString };
+    function friendlyError(error) {
+      const message = String(error?.message || '').toLowerCase();
+      if (message.includes('invalid login credentials')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+      if (message.includes('email not confirmed')) return 'أكد بريدك الإلكتروني من الرسالة المرسلة إليك أولاً.';
+      if (message.includes('already registered')) return 'هذا البريد مسجل بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد.';
+      if (message.includes('password')) return 'كلمة المرور غير مقبولة. تأكد أنها 6 أحرف على الأقل.';
+      if (message.includes('fetch')) return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.';
+      return 'حصلت مشكلة: ' + (error?.message || 'حاول مرة أخرى.');
     }
 
     signupForm.addEventListener('submit', async event => {
       event.preventDefault();
-      signupMessage.classList.remove('error');
-      signupMessage.textContent = '';
+      showMessage(signupMessage, 'جارٍ إنشاء الحساب...');
       const name = document.getElementById('signupName').value.trim();
       const email = document.getElementById('signupEmail').value.trim().toLowerCase();
       const password = document.getElementById('signupPassword').value;
       const confirm = document.getElementById('signupConfirm').value;
-      if (password !== confirm) {
-        signupMessage.textContent = 'كلمتا المرور غير متطابقتين.';
-        signupMessage.classList.add('error');
-        return;
-      }
-      const accounts = readAccounts();
-      if (accounts.some(account => account.email === email)) {
-        signupMessage.textContent = 'هذا البريد مسجل بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد.';
-        signupMessage.classList.add('error');
-        return;
-      }
+      if (password !== confirm) return showMessage(signupMessage, 'كلمتا المرور غير متطابقتين.', true);
       try {
-        const secured = await hashPassword(password);
-        accounts.push({ name, email, passwordHash: secured.hash, passwordSalt: secured.salt, createdAt: new Date().toISOString() });
-        localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+        const { data, error } = await supabase.auth.signUp({
+          email, password, options: { data: { full_name: name } }
+        });
+        if (error) throw error;
         signupForm.reset();
         document.getElementById('loginEmail').value = email;
         setAuthMode('login');
-        loginError.classList.remove('error');
-        loginError.textContent = 'تم إنشاء الحساب محلياً. سجّل الدخول الآن بالبريد وكلمة المرور.';
-        loginError.style.color = '#18794e';
-      } catch (error) {
-        signupMessage.textContent = error.message === 'SECURE_CONTEXT_REQUIRED'
-          ? 'افتح الموقع عبر HTTPS أو localhost لإتمام إنشاء الحساب.'
-          : 'تعذر إنشاء الحساب. حاول مرة أخرى.';
-        signupMessage.classList.add('error');
-      }
+        if (data.session) {
+          await handleSignedIn(data.session.user);
+          showMessage(loginError, 'تم إنشاء الحساب وتسجيل الدخول بنجاح.');
+        } else {
+          showMessage(loginError, 'تم إنشاء الحساب. راجع بريدك الإلكتروني واضغط رابط التأكيد، ثم سجّل الدخول.');
+        }
+      } catch (error) { showMessage(signupMessage, friendlyError(error), true); }
     });
 
     loginForm.addEventListener('submit', async event => {
       event.preventDefault();
+      showMessage(loginError, 'جارٍ تسجيل الدخول...');
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
-      loginError.style.color = '';
-      const account = readAccounts().find(item => item.email === email);
-      if (!account) {
-        loginError.textContent = 'لا يوجد حساب بهذا البريد. أنشئ حساباً جديداً أولاً.';
-        return;
-      }
       try {
-        const attempt = await hashPassword(password, account.passwordSalt);
-        if (attempt.hash === account.passwordHash) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify({ email: account.email, name: account.name }));
-          document.getElementById('welcomeUser').textContent = 'مرحباً، ' + account.name;
-          loginError.textContent = '';
-          showView('library');
-        } else {
-          loginError.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
-        }
-      } catch (_) {
-        loginError.textContent = 'تعذر التحقق من كلمة المرور. افتح الموقع عبر HTTPS أو localhost.';
-      }
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await handleSignedIn(data.user);
+        showMessage(loginError, '');
+      } catch (error) { showMessage(loginError, friendlyError(error), true); }
     });
+
+    async function handleSignedIn(user) {
+      currentUser = user;
+      const { data: profile } = await supabase.from('profiles').select('full_name,role').eq('id', user.id).maybeSingle();
+      const displayName = profile?.full_name || user.user_metadata?.full_name || user.email;
+      document.getElementById('welcomeUser').textContent = 'مرحباً، ' + displayName;
+      await loadFavorites();
+      await loadBooks();
+      showView('library');
+    }
 
     document.getElementById('togglePassword').addEventListener('click', () => {
       const field = document.getElementById('loginPassword');
@@ -674,85 +667,132 @@
       document.getElementById('togglePassword').textContent = visible ? 'إخفاء' : 'إظهار';
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      localStorage.removeItem(SESSION_KEY);
-      loginForm.reset();
-      signupForm.reset();
-      setAuthMode('login');
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) return alert(friendlyError(error));
+      currentUser = null; booksCache = []; favoritesSet.clear();
+      loginForm.reset(); signupForm.reset(); setAuthMode('login');
       showView('landing');
     });
 
-    const folderNames = {
-      civil: 'القانون المدني',
-      criminal: 'القانون الجنائي',
-      sharia: 'الشريعة الإسلامية',
-      research: 'البحوث والمراجع العامة'
-    };
-    const BOOKS_KEY = 'sudanslaw_admin_books_v1';
-    const FAVORITES_KEY = 'sudanslaw_favorites_v1';
-    const HISTORY_KEY = 'sudanslaw_read_history_v1';
-    function readLocalList(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { return []; } }
-    function safeText(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
-    function currentEmail() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')?.email || ''; } catch (_) { return ''; } }
-    function isFavorite(bookId) { return readLocalList(FAVORITES_KEY).some(x => x.email === currentEmail() && x.bookId === bookId); }
-    function toggleFavorite(bookId) {
-      const email = currentEmail(); if (!email) return;
-      let favorites = readLocalList(FAVORITES_KEY);
-      if (favorites.some(x => x.email === email && x.bookId === bookId)) favorites = favorites.filter(x => !(x.email === email && x.bookId === bookId));
-      else favorites.push({ email, bookId, addedAt: new Date().toISOString() });
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-      const active = document.querySelector('[data-folder].is-active'); if (active) renderFolderBooks(active.dataset.folder);
+    function safeText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     }
-    function renderFolderBooks(folderKey) {
-      const books = readLocalList(BOOKS_KEY).filter(book => book.folder === folderNames[folderKey]);
-      const host = document.getElementById('folderBookList'); if (!host) return;
-      if (!books.length) {
-        host.innerHTML = '<div class="empty-library"><div class="empty-icon">▤</div><h3>لا توجد مصادر مضافة هنا بعد</h3><p>عند إضافة كتب من لوحة الإدارة ورفعها إلى رابط متاح، ستظهر هنا تلقائياً على هذا المتصفح.</p></div>';
+    async function loadFavorites() {
+      favoritesSet.clear();
+      const { data, error } = await supabase.from('favorites').select('book_id').eq('user_id', currentUser.id);
+      if (error) { console.error('favorites:', error); return; }
+      (data || []).forEach(row => favoritesSet.add(String(row.book_id)));
+    }
+    async function loadBooks() {
+      const host = document.getElementById('folderBookList');
+      if (host) host.innerHTML = '<p style="color:#667487">جارٍ تحميل الكتب...</p>';
+      const { data, error } = await supabase.from('books')
+        .select('id,title,folder,author,url,description,storage_path,is_published')
+        .eq('is_published', true).order('title');
+      if (error) {
+        console.error('books:', error);
+        if (host) host.innerHTML = '<div class="empty-library"><h3>تعذر تحميل الكتب</h3><p>تحقق من الاتصال ثم أعد المحاولة.</p></div>';
         return;
       }
-      host.innerHTML = books.map(book => `<article class="resource-card" style="display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px"><div style="min-width:0"><b style="color:var(--navy);display:block">${safeText(book.title)}</b><small style="color:var(--muted)">${safeText(book.author || 'مرجع قانوني')} ${book.description ? ' — '+safeText(book.description) : ''}</small></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><button type="button" data-fav="${safeText(book.id)}" aria-label="إضافة للمفضلة" style="border:1px solid #e5eaf0;background:#fff;border-radius:9px;padding:8px 10px;color:#b18435;font-size:18px">${isFavorite(book.id)?'★':'☆'}</button>${book.url?`<a href="${safeText(book.url)}" target="_blank" rel="noopener" data-open-book="${safeText(book.id)}" style="text-decoration:none;background:var(--navy);color:#fff;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:800">فتح الكتاب ↗</a>`:'<span style="font-size:10px;color:#8793a1">الرابط غير متاح</span>'}</div></article>`).join('');
+      booksCache = data || [];
+      document.querySelectorAll('.folder-card').forEach(card => {
+        const count = booksCache.filter(book => book.folder === folderNames[card.dataset.folder]).length;
+        const small = card.querySelector('small');
+        if (small) small.textContent = count + ' مصدر متاح';
+      });
+      document.querySelectorAll('.stat-card strong')[2].textContent = String(booksCache.length);
+      if (activeFolderKey) renderFolderBooks(activeFolderKey);
+    }
+
+    async function toggleFavorite(bookId) {
+      if (!currentUser) return;
+      const id = String(bookId);
+      if (favoritesSet.has(id)) {
+        const { error } = await supabase.from('favorites').delete().eq('user_id', currentUser.id).eq('book_id', id);
+        if (error) return alert(friendlyError(error));
+        favoritesSet.delete(id);
+      } else {
+        const { error } = await supabase.from('favorites').insert({ user_id: currentUser.id, book_id: id });
+        if (error) return alert(friendlyError(error));
+        favoritesSet.add(id);
+      }
+      if (activeFolderKey) renderFolderBooks(activeFolderKey);
+    }
+
+    async function openBook(book) {
+      const newTab = window.open('about:blank', '_blank');
+      let targetUrl = book.url || '';
+      if (book.storage_path) {
+        const { data, error } = await supabase.storage.from('law-books').createSignedUrl(book.storage_path, 60 * 10);
+        if (error) return alert(friendlyError(error));
+        targetUrl = data.signedUrl;
+      }
+      if (!targetUrl) { if (newTab) newTab.close(); return alert('رابط الكتاب غير متوفر حالياً.'); }
+      if (newTab) newTab.location.href = targetUrl;
+      else alert('المتصفح منع فتح الكتاب. اسمح بالنوافذ المنبثقة لهذا الموقع.');
+      const { error: historyError } = await supabase.from('reading_history').upsert(
+        { user_id: currentUser.id, book_id: String(book.id), opened_at: new Date().toISOString() },
+        { onConflict: 'user_id,book_id' }
+      );
+      if (historyError) console.warn('history:', historyError);
+    }
+
+    function renderFolderBooks(folderKey) {
+      activeFolderKey = folderKey;
+      const books = booksCache.filter(book => book.folder === folderNames[folderKey]);
+      const host = document.getElementById('folderBookList');
+      if (!host) return;
+      if (!books.length) {
+        host.innerHTML = '<div class="empty-library"><div class="empty-icon">▤</div><h3>لا توجد مصادر منشورة هنا بعد</h3><p>عند نشر الكتب من لوحة الإدارة ستظهر هنا تلقائياً.</p></div>';
+        return;
+      }
+      host.innerHTML = books.map(book => `<article class="resource-card" style="display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px"><div style="min-width:0"><b style="color:var(--navy);display:block">${safeText(book.title)}</b><small style="color:var(--muted)">${safeText(book.author || 'مرجع قانوني')} ${book.description ? ' — ' + safeText(book.description) : ''}</small></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0"><button type="button" data-fav="${safeText(book.id)}" aria-label="إضافة للمفضلة" style="border:1px solid #e5eaf0;background:#fff;border-radius:9px;padding:8px 10px;color:#b18435;font-size:18px">${favoritesSet.has(String(book.id))?'★':'☆'}</button><button type="button" data-open="${safeText(book.id)}" style="border:0;text-decoration:none;background:var(--navy);color:#fff;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer">فتح الكتاب ↗</button></div></article>`).join('');
       host.querySelectorAll('[data-fav]').forEach(button => button.addEventListener('click', () => toggleFavorite(button.dataset.fav)));
-      host.querySelectorAll('[data-open-book]').forEach(link => link.addEventListener('click', () => {
-        const email = currentEmail(); if (!email) return;
-        const history = readLocalList(HISTORY_KEY).filter(x => !(x.email === email && x.bookId === link.dataset.openBook));
-        history.unshift({ email, bookId: link.dataset.openBook, openedAt: new Date().toISOString() });
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0,100)));
+      host.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => {
+        const book = books.find(item => String(item.id) === button.dataset.open);
+        if (book) openBook(book);
       }));
     }
-    document.querySelectorAll('[data-folder]').forEach(card => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('[data-folder]').forEach(x => x.classList.remove('is-active'));
-        card.classList.add('is-active');
-        document.getElementById('activeFolderTitle').textContent = folderNames[card.dataset.folder];
-        document.getElementById('folderView').hidden = true;
-        document.getElementById('folderContents').hidden = false;
-        document.getElementById('libraryTitle').textContent = folderNames[card.dataset.folder];
-        document.getElementById('librarySubtitle').textContent = 'تصفّح محتويات هذا المجلد واحفظ مراجعك المفضلة.';
-        document.getElementById('resourceSearch').value = '';
-        renderFolderBooks(card.dataset.folder);
-      });
-    });
+
+    document.querySelectorAll('.folder-card').forEach(card => card.addEventListener('click', () => {
+      document.querySelectorAll('.folder-card').forEach(item => item.classList.remove('is-active'));
+      card.classList.add('is-active');
+      document.getElementById('activeFolderTitle').textContent = folderNames[card.dataset.folder];
+      document.getElementById('folderView').hidden = true;
+      document.getElementById('folderContents').hidden = false;
+      document.getElementById('libraryTitle').textContent = folderNames[card.dataset.folder];
+      document.getElementById('librarySubtitle').textContent = 'تصفّح محتويات هذا المجلد واحفظ مراجعك المفضلة.';
+      document.getElementById('resourceSearch').value = '';
+      renderFolderBooks(card.dataset.folder);
+    }));
     document.getElementById('backToFolders').addEventListener('click', () => {
+      activeFolderKey = null;
       document.getElementById('folderContents').hidden = true;
       document.getElementById('folderView').hidden = false;
       document.getElementById('libraryTitle').textContent = 'المكتبة القانونية';
       document.getElementById('librarySubtitle').textContent = 'تصفّح المجلدات والمصادر والكتب المتاحة.';
     });
-
     document.getElementById('resourceSearch').addEventListener('input', event => {
       const query = event.target.value.trim();
       document.querySelectorAll('.folder-card').forEach(card => {
-        card.style.display = card.textContent.includes(query) ? 'grid' : 'none';
+        const folderBooks = booksCache.filter(book => book.folder === folderNames[card.dataset.folder]);
+        const matches = card.textContent.includes(query) || folderBooks.some(book =>
+          [book.title, book.author, book.description].some(value => String(value || '').includes(query))
+        );
+        card.style.display = matches ? 'grid' : 'none';
       });
     });
 
-    try {
-      const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-      if (savedSession && savedSession.email) {
-        document.getElementById('welcomeUser').textContent = 'مرحباً، ' + (savedSession.name || 'بك');
-        showView('library');
-      }
-    } catch (_) { localStorage.removeItem(SESSION_KEY); }
+    async function initializeApp() {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) console.warn(error);
+      if (session?.user) await handleSignedIn(session.user);
+    }
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') { currentUser = null; showView('landing'); }
+    });
+    initializeApp();
   </script>
 </body>
 </html>
