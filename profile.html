@@ -2,51 +2,125 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243b">
 <title>ملفي الشخصي | سودانس لاو</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--navy:#10243b;--navy2:#173653;--gold:#d5a84f;--gold-light:#f8efd9;--bg:#f3f6fa;--ink:#1c2938;--muted:#718096;--line:#e5eaf0;--white:#fff;--green:#16845b;--shadow:0 14px 38px rgba(16,36,59,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}a{text-decoration:none;color:inherit}button,input{font:inherit}.topbar{background:#fff;border-bottom:1px solid var(--line)}.top-inner{max-width:1160px;margin:auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#f1d99f,#c7963d);display:grid;place-items:center;color:var(--navy);font-size:22px;font-weight:900}.brand strong{display:block;color:var(--navy);font-size:17px}.brand small{display:block;color:var(--muted);font-size:10px}.top-links{display:flex;gap:9px;align-items:center}.top-link{padding:9px 13px;border:1px solid var(--line);border-radius:10px;color:#526174;font-size:12px;font-weight:800}.top-link.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.wrap{max-width:1160px;margin:34px auto;padding:0 22px 55px}.welcome{background:linear-gradient(120deg,#10243b,#1d4564);color:#fff;border-radius:22px;padding:27px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}.welcome:after{content:"⚖";position:absolute;left:35px;top:-34px;font-size:150px;color:#ffffff0b}.welcome-copy{position:relative;z-index:1}.eyebrow{color:#e7c982;font-size:11px;font-weight:800;letter-spacing:.3px}.welcome h1{font-size:25px;margin:5px 0}.welcome p{color:#d0dce7;margin:0;font-size:13px}.profile-avatar{position:relative;z-index:1;width:76px;height:76px;border-radius:23px;background:linear-gradient(145deg,#f4dfae,#c7953d);color:#172b40;display:grid;place-items:center;font-size:29px;font-weight:900;border:4px solid #ffffff26;flex-shrink:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 19px;box-shadow:var(--shadow)}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;color:var(--navy);font-size:24px;margin-top:3px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.panel h2{font-size:16px;color:var(--navy);margin:0}.panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.tag{background:var(--gold-light);color:#8b6527;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}.field{margin-bottom:13px}.field label{display:block;color:#526174;font-size:11px;font-weight:800;margin-bottom:6px}.field input{width:100%;border:1px solid #dfe5ec;background:#fbfcfe;border-radius:10px;padding:12px 13px;outline:none;font-size:13px;color:var(--ink)}.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d5a84f20}.field input[readonly]{background:#f4f6f8;color:#7b8795}.form-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer}.btn-primary{background:var(--navy);color:#fff}.btn-light{background:#f4f6f8;color:#526174;border:1px solid var(--line)}.message{font-size:11px;min-height:18px;color:var(--green);margin:10px 0 0}.message.error{color:#b42318}.book-list{display:grid;gap:10px}.book{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px}.book-info{min-width:0}.book-title{font-size:12px;font-weight:900;color:var(--navy);display:block}.book-meta{font-size:10px;color:var(--muted)}.book-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}.book-actions a,.remove{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800;background:#fff;color:#526174;cursor:pointer}.book-actions a{background:var(--navy);color:#fff;border-color:var(--navy)}.empty{padding:25px 13px;text-align:center;border:1px dashed #d5dde6;border-radius:12px;color:var(--muted);font-size:12px}.empty b{display:block;color:var(--navy);font-size:13px;margin-bottom:4px}.privacy{margin-top:18px;padding:13px 15px;background:#fff8e9;border:1px solid #f0dfb9;border-radius:12px;color:#765a25;font-size:11px}.footer{text-align:center;color:#8a97a5;font-size:10px;padding:18px}
-@media(max-width:760px){.top-inner{padding:12px 15px}.top-link{padding:8px 9px;font-size:10px}.wrap{margin:20px auto;padding:0 14px 35px}.welcome{padding:22px 19px;border-radius:17px}.welcome h1{font-size:21px}.profile-avatar{width:62px;height:62px;border-radius:19px;font-size:24px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}.stat span{font-size:10px}.grid{grid-template-columns:1fr}.panel{padding:17px}.book{align-items:flex-start}.book-actions{flex-direction:column}}
+:root{--n:#10243b;--g:#d5a84f;--gl:#f4e6c8;--m:#667487;--l:#e6ebf1}
+*{box-sizing:border-box}body{margin:0;font:15px/1.8 Tajawal,"Segoe UI",Tahoma,sans-serif;background:#f6f8fb;color:#1d2938}
+a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+.w{width:min(860px,calc(100% - 32px));margin-inline:auto}
+header{background:var(--n);color:#fff}header .w{display:flex;align-items:center;justify-content:space-between;min-height:64px}
+.brand{font-weight:900;font-size:19px;color:var(--gl)}
+.btn{border:0;border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--g);color:#17283b;display:inline-block}
+.btn.o{background:transparent;color:inherit;border:1px solid rgba(160,160,160,.5);font-size:13px;padding:7px 12px}.btn:disabled{opacity:.6}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--l);border-radius:16px;padding:22px;margin-top:16px}
+.me{display:flex;align-items:center;gap:16px}
+.av{width:64px;height:64px;border-radius:50%;background:var(--gl);color:#8a6423;display:grid;place-items:center;font-size:28px;font-weight:900;flex:none}
+.me h1{margin:0;font-size:22px;color:var(--n)}.me small{color:var(--m)}
+.tag{display:inline-block;background:var(--gl);color:#8a6423;border-radius:20px;padding:0 10px;font-size:12px;font-weight:800;margin-inline-start:6px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.stats div{background:#f6f8fb;border-radius:12px;padding:10px 14px;color:var(--m);font-size:13px}.stats b{display:block;font-size:22px;color:var(--n)}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--l);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;color:var(--m);cursor:pointer}
+.tabs button.on{background:var(--n);color:#fff;border-color:var(--n)}
+.bk{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--l);padding:12px 0}
+.bk:last-child{border:0}.bk b{color:var(--n);display:block}.bk small{color:var(--m)}.bk div:last-child{display:flex;gap:8px;flex-shrink:0}
+label{display:block;font-weight:800;font-size:13px;margin:12px 0 5px;color:var(--n)}
+input{width:100%;border:1px solid #dce3eb;border-radius:11px;padding:11px 13px;font:inherit;background:#fbfcfe}
+.msg{font-size:13px;min-height:22px;margin:8px 0;color:#b42318}.msg.ok{color:#18794e}
+.empty{text-align:center;color:var(--m);padding:26px}
+@media(max-width:600px){.me{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="index.html"><span class="brand-mark">⚖</span><span><strong>سودانس لاو</strong><small>بوابتك إلى المعرفة القانونية</small></span></a><nav class="top-links"><a class="top-link" href="index.html">العودة إلى المكتبة</a></nav></div></header>
-<main class="wrap" id="profileApp" hidden>
-<section class="welcome"><div class="welcome-copy"><span class="eyebrow">مساحتك الشخصية</span><h1>مرحباً، <span id="heroName">طالب سودانس لاو</span></h1><p>هنا تقدر تراجع بيانات حسابك وتلقى الكتب البتحفظها في المفضلة.</p></div><div class="profile-avatar" id="avatarLetter">ط</div></section>
-<section class="stats"><div class="stat"><span>الكتب المفضلة</span><strong id="favoriteCount">0</strong></div><div class="stat"><span>سجل القراءة</span><strong id="historyCount">0</strong></div><div class="stat"><span>عضو منذ</span><strong id="joinedDate" style="font-size:15px">—</strong></div></section>
-<div class="grid">
-<section class="panel"><div class="panel-head"><div><h2>بيانات الحساب</h2><p>يمكنك تحديث الاسم الظاهر في المنصة.</p></div><span class="tag">حسابي</span></div>
-<form id="profileForm"><div class="field"><label for="fullName">الاسم الكامل</label><input id="fullName" required minlength="3" maxlength="90"></div><div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" readonly></div><div class="field"><label for="createdAt">تاريخ إنشاء الحساب</label><input id="createdAt" readonly></div><div class="form-actions"><button class="btn btn-primary" type="submit">حفظ التعديلات</button><button class="btn btn-light" type="reset">إلغاء التعديل</button></div><p class="message" id="profileMessage" role="status"></p></form>
-</section>
-<section class="panel"><div class="panel-head"><div><h2>مكتبتي المفضلة ⭐</h2><p>الكتب التي وضعت عليها نجمة من المكتبة.</p></div><span class="tag">المفضلة</span></div><div class="book-list" id="favoritesList"></div></section>
-<section class="panel" style="grid-column:1/-1"><div class="panel-head"><div><h2>آخر ما فتحته</h2><p>سجل القراءة المرتبط بحسابك.</p></div><span class="tag">نشاطي</span></div><div class="book-list" id="historyList"></div></section>
-</div>
-<div class="privacy">بيانات حسابك ومفضلتك وسجل قراءتك محفوظة في قاعدة بيانات المنصة، ويمكنك الوصول إليها عند تسجيل الدخول من أجهزتك.</div>
+<header><div class="w"><a class="brand" href="index.html">⚖ سودانس لاو</a><div style="display:flex;gap:8px"><a class="btn o" href="index.html">المكتبة</a><a class="btn o" id="adm" href="admin.html" hidden>الإدارة</a><button class="btn o" id="out">خروج</button></div></div></header>
+<main class="w" id="app" hidden>
+  <div class="card">
+    <div class="me"><div class="av" id="av"></div><div><h1 id="nm"></h1><small id="meta"></small></div></div>
+    <div class="stats"><div>المفضلة<b id="c1">0</b></div><div>كتب فتحتها<b id="c2">0</b></div></div>
+  </div>
+  <div class="tabs"><button class="on" data-t="fav">★ المفضلة</button><button data-t="his">آخر ما قرأت</button><button data-t="set">الإعدادات</button></div>
+  <div class="card" id="list"></div>
+  <div class="card" id="set" hidden>
+    <form id="nf" novalidate><label for="nn">الاسم الكامل</label><input id="nn"><p class="msg" id="m1" role="status"></p><button class="btn">حفظ الاسم</button></form>
+    <hr style="border:0;border-top:1px solid var(--l);margin:22px 0 6px">
+    <form id="pf" novalidate><label for="np">كلمة مرور جديدة</label><input id="np" type="password" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل"><p class="msg" id="m2" role="status"></p><button class="btn">تغيير كلمة المرور</button></form>
+  </div>
 </main>
-<section class="wrap" id="loginRequired" hidden><div class="panel" style="text-align:center;padding:42px 20px"><div class="profile-avatar" style="margin:0 auto 15px">⚖</div><h2 style="color:var(--navy)">سجّل الدخول أولاً</h2><p style="color:var(--muted);font-size:13px">لازم تسجل الدخول إلى سودانس لاو عشان تفتح ملفك الشخصي.</p><a class="btn btn-primary" href="index.html" style="display:inline-block;margin-top:10px">الذهاب إلى الموقع وتسجيل الدخول</a></div></section>
-<footer class="footer">© <span id="year"></span> سودانس لاو — جميع الحقوق محفوظة</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<p class="msg" id="err" style="text-align:center;margin-top:40px"></p>
+
 <script>
-const SUPABASE_URL='https://apanmhqhhhaafklpzdud.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_1DDVgADmMrzil43l5h-KKQ_okJ7CZqj';
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtDate=value=>{if(!value)return '—';const d=new Date(value);return isNaN(d)?'—':d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})};
-function friendlyError(error){return error?.message||'حدث خطأ. حاول مرة أخرى.'}
-let currentUser=null, profile=null;
-async function getBookRows(ids){if(!ids.length)return [];const {data,error}=await supabase.from('books').select('id,title,folder,author,url,storage_path,is_published').in('id',ids);if(error)throw error;return data||[]}
-async function signedBookUrl(book){if(book.storage_path){const {data,error}=await supabase.storage.from('law-books').createSignedUrl(book.storage_path,600);if(error)throw error;return data.signedUrl;}return book.url||''}
-async function openBook(book){const tab=window.open('about:blank','_blank');try{const url=await signedBookUrl(book);if(!url){if(tab)tab.close();return alert('رابط الكتاب غير متوفر حالياً.');}if(tab)tab.location.href=url;else alert('اسمح بالنوافذ المنبثقة لهذا الموقع لفتح الكتاب.');const {error}=await supabase.from('reading_history').upsert({user_id:currentUser.id,book_id:String(book.id),opened_at:new Date().toISOString()},{onConflict:'user_id,book_id'});if(error)console.warn(error);await renderHistory();}catch(e){alert(friendlyError(e))}}
-function renderBookList(hostId,books,emptyTitle,emptyText,allowRemove){const host=$(hostId);if(!books.length){host.innerHTML=`<div class="empty"><b>${emptyTitle}</b>${emptyText}</div>`;return;}host.innerHTML=books.map(book=>`<article class="book"><div class="book-info"><span class="book-title">${esc(book.title)}</span><span class="book-meta">${esc(book.folder||'مكتبة سودانس لاو')} ${book.author?' • '+esc(book.author):''}</span></div><div class="book-actions"><button class="remove" type="button" data-open-book="${esc(book.id)}">فتح الكتاب ↗</button>${allowRemove?`<button class="remove" type="button" data-remove-fav="${esc(book.id)}">إزالة ⭐</button>`:''}</div></article>`).join('');host.querySelectorAll('[data-open-book]').forEach(btn=>btn.addEventListener('click',()=>{const book=books.find(b=>String(b.id)===btn.dataset.openBook);if(book)openBook(book)}));if(allowRemove)host.querySelectorAll('[data-remove-fav]').forEach(btn=>btn.addEventListener('click',async()=>{const {error}=await supabase.from('favorites').delete().eq('user_id',currentUser.id).eq('book_id',btn.dataset.removeFav);if(error)return alert(friendlyError(error));await renderFavorites();}));}
-async function renderFavorites(){const {data,error}=await supabase.from('favorites').select('book_id,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(error)throw error;const books=await getBookRows((data||[]).map(x=>String(x.book_id)));const byId=new Map(books.map(b=>[String(b.id),b]));const ordered=(data||[]).map(x=>byId.get(String(x.book_id))).filter(Boolean);$('favoriteCount').textContent=ordered.length;renderBookList('favoritesList',ordered,'ما عندك كتب مفضلة حتى الآن','افتح المكتبة واضغط نجمة بجانب أي كتاب لحفظه هنا.',true)}
-async function renderHistory(){const {data,error}=await supabase.from('reading_history').select('book_id,opened_at').eq('user_id',currentUser.id).order('opened_at',{ascending:false}).limit(8);if(error)throw error;const books=await getBookRows((data||[]).map(x=>String(x.book_id)));const byId=new Map(books.map(b=>[String(b.id),b]));const ordered=(data||[]).map(x=>byId.get(String(x.book_id))).filter(Boolean);$('historyCount').textContent=ordered.length;renderBookList('historyList',ordered,'لا يوجد سجل قراءة بعد','الكتب التي تفتحها من المكتبة ستظهر هنا.',false)}
-$('profileForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('fullName').value.trim();if(name.length<3){$('profileMessage').textContent='اكتب الاسم بصورة صحيحة.';$('profileMessage').classList.add('error');return;}const button=$('profileForm').querySelector('[type="submit"]');button.disabled=true;try{const {error}=await supabase.from('profiles').update({full_name:name,updated_at:new Date().toISOString()}).eq('id',currentUser.id);if(error)throw error;profile={...profile,full_name:name};$('heroName').textContent=name;$('avatarLetter').textContent=name.charAt(0);$('profileMessage').classList.remove('error');$('profileMessage').textContent='تم تحديث الاسم بنجاح.';}catch(error){$('profileMessage').textContent=friendlyError(error);$('profileMessage').classList.add('error');}finally{button.disabled=false}});
-$('profileForm').addEventListener('reset',()=>setTimeout(()=>{$('fullName').value=profile?.full_name||'';$('profileMessage').textContent='';},0));
-async function initializeProfile(){try{const {data:{user},error}=await supabase.auth.getUser();if(error||!user){$('loginRequired').hidden=false;return;}currentUser=user;const {data:row,error:profileError}=await supabase.from('profiles').select('full_name,role,created_at').eq('id',user.id).single();if(profileError)throw profileError;profile=row;$('profileApp').hidden=false;const name=profile.full_name||user.user_metadata?.full_name||'طالب سودانس لاو';$('heroName').textContent=name;$('avatarLetter').textContent=name.trim().charAt(0);$('fullName').value=name;$('email').value=user.email||'';$('createdAt').value=fmtDate(profile.created_at);$('joinedDate').textContent=profile.created_at?new Date(profile.created_at).toLocaleDateString('ar-EG',{year:'numeric',month:'2-digit'}):'—';await Promise.all([renderFavorites(),renderHistory()]);}catch(error){$('loginRequired').hidden=false;console.error(error);}}
-$('year').textContent=new Date().getFullYear();initializeProfile();
+/* ===== الإعداد: نفس المفتاح المستخدم في index.html ===== */
+const SB_URL='https://apanmhqhhhaafklpzdud.supabase.co';
+const SB_KEY='PASTE_YOUR_PUBLISHABLE_KEY_HERE';
+/* ====================================================== */
+const db=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const fmt=d=>d?new Date(d).toLocaleDateString('ar',{year:'numeric',month:'short',day:'numeric'}):'';
+let user,prof,favs=[],his=[],tab='fav';
+
+function row(x,when,del){const b=x.books;if(!b)return'';
+ return`<div class="bk"><div style="min-width:0"><b>${esc(b.title)}</b><small>${esc(b.author||'مرجع قانوني')} · ${fmt(when)}</small></div><div>${del?`<button class="btn o" data-del="${esc(b.id)}" style="color:#b42318">إزالة</button>`:''}<a class="btn" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener">فتح</a></div></div>`}
+function render(){
+ document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ $('#set').hidden=tab!=='set';$('#list').hidden=tab==='set';
+ $('#c1').textContent=favs.filter(x=>x.books).length;$('#c2').textContent=his.filter(x=>x.books).length;
+ if(tab==='set')return;
+ const items=tab==='fav'?favs.map(x=>row(x,x.added_at,true)):his.map(x=>row(x,x.opened_at,false));
+ const html=items.join('');
+ $('#list').innerHTML=html||`<p class="empty">${tab==='fav'?'لم تضف أي كتاب للمفضلة بعد. افتح المكتبة واضغط ☆ بجانب الكتاب.':'لم تفتح أي كتاب بعد.'}</p>`;
+}
+async function init(){
+ if(SB_KEY.startsWith('PASTE')){$('#err').textContent='ضع مفتاح Supabase في أعلى كود الملف (SB_KEY).';return}
+ const{data:{session}}=await db.auth.getSession();
+ if(!session)return location.replace('index.html');
+ user=session.user;
+ const sel='books(id,title,author,url)';
+ const[p,f,h]=await Promise.all([
+  db.from('profiles').select('*').eq('id',user.id).maybeSingle(),
+  db.from('favorites').select('added_at,'+sel).order('added_at',{ascending:false}),
+  db.from('read_history').select('opened_at,'+sel).order('opened_at',{ascending:false}).limit(30)]);
+ const e=p.error||f.error||h.error;
+ if(e){$('#err').textContent='تعذّر تحميل البيانات: '+e.message+' — شغّل ملف supabase-setup.sql أولاً.';return}
+ prof=p.data||{};favs=f.data;his=h.data;
+ const name=prof.full_name||user.email.split('@')[0];
+ $('#nm').innerHTML=esc(name)+(prof.role==='admin'?'<span class="tag">مدير</span>':'');
+ $('#av').textContent=[...name][0]||'؟';
+ $('#meta').textContent=user.email+' · عضو منذ '+fmt(user.created_at);
+ $('#nn').value=name;$('#adm').hidden=prof.role!=='admin';
+ $('#err').textContent='';$('#app').hidden=false;render();
+}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-t],[data-del],#out');if(!t)return;
+ if(t.id==='out'){await db.auth.signOut();return location.replace('index.html')}
+ if(t.dataset.t){tab=t.dataset.t;return render()}
+ const id=t.dataset.del;t.disabled=true;
+ const{error}=await db.from('favorites').delete().eq('book_id',id).eq('user_id',user.id);
+ if(error){t.disabled=false;return alert('تعذّرت الإزالة: '+error.message)}
+ favs=favs.filter(x=>x.books?.id!==id);render();
+});
+$('#nf').addEventListener('submit',async e=>{
+ e.preventDefault();const m=$('#m1'),n=$('#nn').value.trim();m.className='msg';
+ if(n.length<3)return m.textContent='الاسم قصير جداً.';
+ const{error}=await db.from('profiles').update({full_name:n}).eq('id',user.id);
+ if(error)return m.textContent='تعذّر الحفظ: '+error.message;
+ await db.auth.updateUser({data:{full_name:n}});
+ m.className='msg ok';m.textContent='تم حفظ الاسم.';$('#nm').textContent=n;$('#av').textContent=[...n][0];
+});
+$('#pf').addEventListener('submit',async e=>{
+ e.preventDefault();const m=$('#m2'),p=$('#np').value;m.className='msg';
+ if(p.length<6)return m.textContent='كلمة المرور 6 أحرف على الأقل.';
+ const{error}=await db.auth.updateUser({password:p});
+ if(error)return m.textContent=/different/i.test(error.message)?'اختر كلمة مرور مختلفة عن الحالية.':error.message;
+ m.className='msg ok';m.textContent='تم تغيير كلمة المرور.';$('#np').value='';
+});
+init();
 </script>
 </body>
 </html>
