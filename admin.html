@@ -23,6 +23,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{
 .badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:bold;background:#e9f7f0;color:#18794e}.badge.gray{background:#eff2f5;color:#687789}.badge.gold-b{background:#fbf3e2;color:#966f2b}.tools,.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar{margin-bottom:15px}
 .field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11px;font-weight:bold;color:#425268}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe5ec;border-radius:9px;padding:10px 12px;background:#fbfcfe;outline:none;font-size:12px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d5a84f20}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}.form-grid .full{grid-column:1/-1}
 .modal-back{position:fixed;inset:0;background:#08182799;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-back.show{display:flex}.modal{background:#fff;border-radius:17px;padding:23px;width:min(100%,540px);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0003}.modal h3{margin:0 0 17px;color:var(--navy)}.modal-actions{display:flex;gap:9px;justify-content:flex-start;margin-top:16px}
+
+.save-progress{display:none;margin-top:15px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+.save-progress.show{display:block}
+.progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;font-weight:bold;color:var(--navy)}
+.progress-track{height:10px;background:#e7edf3;border-radius:20px;overflow:hidden;margin:10px 0 7px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#b88a36,#e0bd70);border-radius:20px;transition:width .25s ease}
+.progress-detail{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.progress-indeterminate{position:relative;overflow:hidden}
+.progress-indeterminate:after{content:"";position:absolute;inset:0;width:38%;background:#d5a84f;border-radius:20px;animation:progressMove 1.2s ease-in-out infinite}
+@keyframes progressMove{from{transform:translateX(260%)}to{transform:translateX(-300%)}}
 .version-card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:15px}.version-card strong{color:var(--navy);font-size:13px}.version-card p{margin:3px 0 0;color:var(--muted);font-size:10px}.version-current{background:#edf8f2;color:#18794e;padding:4px 8px;border-radius:20px;font-size:9px}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media(max-width:720px){.layout{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:12px 14px}.brand{padding:0 4px 10px;border:0}.side-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-top:10px}.nav button{white-space:nowrap;padding:9px 11px;width:auto}.topbar{min-height:62px;padding:10px 14px}.content{padding:18px 13px 40px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.page-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.status{max-width:190px}}
@@ -110,6 +120,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{
   <div class="field full"><label for="bookDescription">وصف مختصر</label><textarea id="bookDescription" rows="3" maxlength="2000" placeholder="نبذة عن المصدر"></textarea></div>
 </div>
 <p class="muted">اختر ملف PDF أو أدخل رابطاً خارجياً. عند اختيار ملف جديد سيُستخدم الملف بدلاً من الرابط.</p>
+<div class="save-progress" id="saveProgress" role="status" aria-live="polite">
+  <div class="progress-head"><span id="progressStage">جارٍ تجهيز الحفظ...</span><strong id="progressPercent">0%</strong></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-detail"><span id="progressDetail">لم يبدأ الحفظ بعد</span><span>الوقت المستغرق: <b id="progressElapsed">00:00</b></span></div>
+</div>
 <div class="modal-actions"><button class="btn primary" id="saveBookButton" type="submit">حفظ المصدر</button><button class="btn light" type="button" data-close="bookModal">إلغاء</button></div>
 </form></div></div>
 
@@ -127,12 +142,54 @@ const SUPABASE_URL = 'https://apanmhqhhhaafklpzdud.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_1DDVgADmMrzil43l5h-KKQ_okJ7CZqj';
 const $ = id => document.getElementById(id);
 const KEYS = {versions:'sudanslaw_versions_v1', visits:'sudanslaw_local_visits_v1'};
-let supabase = null, adminUser = null, adminProfiles = [], adminBooks = [], busy = false;
+let supabase = null, adminUser = null, adminProfiles = [], adminBooks = [], busy = false, adminInitPromise = null;
 
 const safeRead = (key, fallback) => { try { const raw=localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } };
 function safeSave(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { setNotice('تعذر الحفظ المحلي في هذا المتصفح. تحقق من مساحة التخزين.', 'error'); return false; } }
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const formatDate = value => { if(!value) return '—'; const d=new Date(value); return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('ar-EG'); };
+
+
+let saveStartedAt=0, saveTimer=null;
+function formatElapsed(ms){
+  const total=Math.floor(ms/1000), mins=Math.floor(total/60), secs=total%60;
+  return String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+}
+function startSaveProgress(){
+  saveStartedAt=Date.now();
+  $('saveProgress').classList.add('show');
+  $('progressFill').classList.remove('progress-indeterminate');
+  updateSaveProgress(5,'جارٍ تجهيز بيانات الكتاب...','بدء عملية الحفظ');
+  $('progressElapsed').textContent='00:00';
+  if(saveTimer)clearInterval(saveTimer);
+  saveTimer=setInterval(()=>$('progressElapsed').textContent=formatElapsed(Date.now()-saveStartedAt),1000);
+}
+function updateSaveProgress(percent,stage,detail,indeterminate=false){
+  $('progressStage').textContent=stage;
+  $('progressPercent').textContent=indeterminate?'...':percent+'%';
+  $('progressDetail').textContent=detail;
+  const fill=$('progressFill');
+  fill.style.width=indeterminate?'38%':percent+'%';
+  fill.classList.toggle('progress-indeterminate',!!indeterminate);
+}
+function finishSaveProgress(success){
+  if(saveTimer){clearInterval(saveTimer);saveTimer=null;}
+  if(success){
+    updateSaveProgress(100,'اكتمل الحفظ بنجاح','تم تأكيد حفظ بيانات الكتاب على المنصة');
+  }else{
+    $('progressStage').textContent='توقفت عملية الحفظ';
+    $('progressPercent').textContent='—';
+    $('progressDetail').textContent='راجع رسالة الخطأ الظاهرة أعلى الصفحة';
+    $('progressFill').classList.remove('progress-indeterminate');
+  }
+  $('progressElapsed').textContent=formatElapsed(Date.now()-saveStartedAt);
+}
+function resetSaveProgress(){
+  if(saveTimer){clearInterval(saveTimer);saveTimer=null;}
+  $('saveProgress').classList.remove('show');
+  $('progressFill').classList.remove('progress-indeterminate');
+  $('progressFill').style.width='0%';
+}
 
 function setNotice(message, type='info') { const el=$('notice'); el.textContent=message; el.className='notice'+(type==='error'?' error':type==='success'?' success':''); }
 function setStatus(message, connected=false) {
@@ -180,6 +237,7 @@ function renderBooks() {
   $('booksEmpty').style.display=rows.length?'none':'block';
 }
 function openBookModal(book=null) {
+  resetSaveProgress();
   $('bookForm').reset(); $('bookId').value=book?.id||''; $('bookModalTitle').textContent=book?'تعديل بيانات المصدر':'إضافة كتاب أو مصدر';
   $('existingFileNote').textContent=book?.storage_path?'يوجد ملف PDF محفوظ حالياً. اترك اختيار الملف فارغاً للاحتفاظ به، أو أدخل رابطاً خارجياً لاستبداله.':'';
   if(book){$('bookTitle').value=book.title||'';$('bookFolder').value=book.folder||'';$('bookAuthor').value=book.author||'';$('bookUrl').value=book.url||'';$('bookDescription').value=book.description||'';$('bookPublished').checked=!!book.is_published;}
@@ -235,6 +293,7 @@ async function saveBook(event) {
   event.preventDefault();
   if(busy)return;
   const button=$('saveBookButton');
+  if(adminInitPromise) await adminInitPromise;
   if(!supabase||!adminUser){setNotice('لم يتم اعتماد جلسة المدير بعد. ارجع للموقع الرئيسي وسجّل الدخول بحساب المدير، ثم أعد فتح لوحة الإدارة.','error');return;}
   const title=$('bookTitle').value.trim(), folder=$('bookFolder').value, url=$('bookUrl').value.trim(), file=$('bookFile').files[0]||null;
   if(!title||!folder){setNotice('أكمل عنوان المصدر والمجلد أولاً.','error');return;}
@@ -242,7 +301,8 @@ async function saveBook(event) {
   if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch(_){setNotice('الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://','error');return;}}
   if(file){const isPdf=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf');if(!isPdf){setNotice('الملف المختار ليس PDF.','error');return;}if(file.size>50*1024*1024){setNotice('حجم الملف أكبر من الحد المسموح وهو 50 MB.','error');return;}}
   busy=true;button.disabled=true;button.textContent='جارٍ الحفظ...';
-  let uploadedPath=null;
+  startSaveProgress();
+  let uploadedPath=null, savedSuccessfully=false;
   try{
     const oldId=$('bookId').value, old=adminBooks.find(b=>String(b.id)===String(oldId));
     const id=oldId||makeId();
@@ -250,25 +310,36 @@ async function saveBook(event) {
     if(file){
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
       storagePath=`${id}/${Date.now()}-${safeName}`;
+      updateSaveProgress(12,'جارٍ رفع ملف PDF...','يتم إرسال الملف إلى مساحة التخزين؛ نسبة الرفع التفصيلية غير متاحة من واجهة التخزين الحالية',true);
       const {error:uploadError}=await supabase.storage.from('law-books').upload(storagePath,file,{contentType:'application/pdf',upsert:false});
       if(uploadError)throw uploadError;
       uploadedPath=storagePath;finalUrl=null;
-    }else if(url){storagePath=null;}
-    else if(!storagePath){throw new Error('لا يوجد ملف PDF أو رابط خارجي لهذا المصدر.');}
+      updateSaveProgress(72,'اكتمل رفع الملف','تم رفع ملف PDF، جارٍ حفظ بياناته');
+    }else{
+      updateSaveProgress(35,'جارٍ تجهيز رابط المصدر','لا يوجد ملف PDF جديد لرفعه');
+    }
+    if(!file)updateSaveProgress(65,'جارٍ حفظ بيانات المصدر','إرسال بيانات الكتاب إلى قاعدة البيانات');
+    else updateSaveProgress(82,'جارٍ حفظ بيانات المصدر','إرسال بيانات الكتاب بعد اكتمال رفع الملف');
 
-    // لا نرسل أعمدة إضافية غير مستخدمة في ملف المكتبة الرئيسية.
     const record={id,title,folder,author:$('bookAuthor').value.trim()||null,url:finalUrl,description:$('bookDescription').value.trim()||null,storage_path:storagePath,is_published:$('bookPublished').checked};
     const {error:saveError}=await supabase.from('books').upsert(record,{onConflict:'id'});
     if(saveError)throw saveError;
 
     if(old?.storage_path&&old.storage_path!==storagePath)await removeStoredFile(old.storage_path);
-    closeModal('bookModal');$('bookForm').reset();await refresh();
+    updateSaveProgress(94,'تم حفظ بيانات الكتاب','جارٍ تحديث قائمة الكتب للتأكد من ظهور السجل');
+    await refresh();
+    savedSuccessfully=true;
+    finishSaveProgress(true);
     setNotice('تم حفظ المصدر بنجاح. '+(record.is_published?'وهو محدد للنشر في المكتبة.':'تم حفظه كمسودة غير منشورة.'),'success');
+    setTimeout(()=>{closeModal('bookModal');$('bookForm').reset();resetSaveProgress();},1200);
   }catch(error){
     if(uploadedPath)await removeStoredFile(uploadedPath);
+    finishSaveProgress(false);
     setNotice('لم يكتمل حفظ المصدر: '+friendlyError(error),'error');
     console.error('Save book failed:',error);
-  }finally{busy=false;button.disabled=false;button.textContent='حفظ المصدر';}
+  }finally{
+    busy=false;button.disabled=false;button.textContent='حفظ المصدر';
+  }
 }
 async function deleteBook(id) {
   const book=adminBooks.find(b=>String(b.id)===String(id));if(!book||!supabase||!adminUser)return;
@@ -328,7 +399,7 @@ async function initializeAdmin() {
   }
 }
 bindEvents();
-initializeAdmin();
+adminInitPromise = initializeAdmin();
 })();
 </script>
 </body>
