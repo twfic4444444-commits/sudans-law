@@ -2,405 +2,133 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243b">
 <title>لوحة الإدارة | سودانس لاو</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--navy:#10243b;--navy2:#173653;--gold:#d5a84f;--bg:#f3f6fa;--ink:#1c2938;--muted:#718096;--line:#e5eaf0;--red:#c44545;--green:#18794e;--shadow:0 12px 35px rgba(16,36,59,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
-button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}
-.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}.sidebar{background:linear-gradient(180deg,#10243b,#0b1b2d);color:#dce6ef;padding:23px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:10}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px;border-bottom:1px solid #ffffff1b}.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#f1d99f,#c7963d);color:#17283b;display:grid;place-items:center;font-weight:900;font-size:22px}.brand strong{display:block;font-size:17px;color:#fff}.brand small{font-size:10px;color:#9fb0c2}
-.side-label{font-size:10px;color:#8295a9;font-weight:bold;margin:23px 12px 9px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#c2cfdb;text-align:right;padding:12px 13px;border-radius:11px;font-size:13px;display:flex;gap:12px;align-items:center;width:100%}.nav button:hover,.nav button.active{background:#ffffff16;color:#fff}.nav button.active{box-shadow:inset -3px 0 var(--gold)}.nav i{font-style:normal;width:20px;text-align:center;color:#e2bd72}.side-bottom{margin-top:auto;border-top:1px solid #ffffff1b;padding-top:17px;font-size:11px;color:#91a2b4}.side-bottom a{color:#f0d99f;text-decoration:none}
-.main{min-width:0}.topbar{min-height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 30px;position:sticky;top:0;z-index:5}.top-title{font-size:18px;font-weight:900;color:var(--navy)}.top-sub{font-size:11px;color:var(--muted)}.top-actions{display:flex;align-items:center;gap:12px}.status{font-size:11px;color:#966f2b;background:#fbf3e2;padding:7px 11px;border-radius:30px;font-weight:bold}.avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#f2e5c8;color:#8b6527;font-weight:900}
-.content{padding:27px 30px 55px;max-width:1500px;margin:auto}.notice{background:#fff8e9;border:1px solid #f0dfb9;color:#765a25;border-radius:13px;padding:13px 16px;font-size:12px;margin-bottom:22px;white-space:pre-wrap}.notice.error{background:#fff0f0;border-color:#f2d5d5;color:#a33131}.notice.success{background:#edf8f2;border-color:#ccebdc;color:#18794e}
-.page{display:none}.page.active{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:21px}.page-head h1{margin:0;color:var(--navy);font-size:23px}.page-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
-.btn{border:0;border-radius:10px;padding:10px 15px;font-size:12px;font-weight:bold}.primary{background:var(--navy);color:#fff}.gold{background:var(--gold);color:#182a3c}.light{background:#fff;border:1px solid var(--line);color:#526174}.danger{background:#fff0f0;color:var(--red);border:1px solid #f2d5d5}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow)}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.stat-icon{width:35px;height:35px;border-radius:11px;background:#f8f0df;color:#9b742e;display:grid;place-items:center;font-size:17px}.stat strong{display:block;color:var(--navy);font-size:25px;margin-top:8px}.stat small{font-size:10px;color:#8a97a5}
-.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel h3{margin:0;color:var(--navy);font-size:14px}.muted{color:var(--muted);font-size:11px}.empty{padding:27px 10px;text-align:center;color:var(--muted);font-size:12px}
-.bars{display:flex;align-items:end;gap:13px;height:155px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.bar-col{flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;gap:7px}.bar{background:linear-gradient(180deg,#dcb967,#b88a36);border-radius:7px 7px 2px 2px;min-height:3px}.bar-col small{font-size:9px;color:var(--muted)}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:590px;background:#fff}th,td{text-align:right;padding:12px 13px;border-bottom:1px solid #edf0f4;font-size:11px;white-space:nowrap}th{background:#f8fafc;color:#647386;font-weight:800}td{color:#334255}tr:last-child td{border-bottom:0}
-.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:bold;background:#e9f7f0;color:#18794e}.badge.gray{background:#eff2f5;color:#687789}.badge.gold-b{background:#fbf3e2;color:#966f2b}.tools,.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar{margin-bottom:15px}
-.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11px;font-weight:bold;color:#425268}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe5ec;border-radius:9px;padding:10px 12px;background:#fbfcfe;outline:none;font-size:12px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d5a84f20}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}.form-grid .full{grid-column:1/-1}
-.modal-back{position:fixed;inset:0;background:#08182799;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal-back.show{display:flex}.modal{background:#fff;border-radius:17px;padding:23px;width:min(100%,540px);max-height:90vh;overflow:auto;box-shadow:0 25px 80px #0003}.modal h3{margin:0 0 17px;color:var(--navy)}.modal-actions{display:flex;gap:9px;justify-content:flex-start;margin-top:16px}
-
-.save-progress{display:none;margin-top:15px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
-.save-progress.show{display:block}
-.progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;font-weight:bold;color:var(--navy)}
-.progress-track{height:10px;background:#e7edf3;border-radius:20px;overflow:hidden;margin:10px 0 7px}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#b88a36,#e0bd70);border-radius:20px;transition:width .25s ease}
-.progress-detail{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.progress-indeterminate{position:relative;overflow:hidden}
-.progress-indeterminate:after{content:"";position:absolute;inset:0;width:38%;background:#d5a84f;border-radius:20px;animation:progressMove 1.2s ease-in-out infinite}
-@keyframes progressMove{from{transform:translateX(260%)}to{transform:translateX(-300%)}}
-.version-card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:15px}.version-card strong{color:var(--navy);font-size:13px}.version-card p{margin:3px 0 0;color:var(--muted);font-size:10px}.version-current{background:#edf8f2;color:#18794e;padding:4px 8px;border-radius:20px;font-size:9px}
-@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:12px 14px}.brand{padding:0 4px 10px;border:0}.side-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-top:10px}.nav button{white-space:nowrap;padding:9px 11px;width:auto}.topbar{min-height:62px;padding:10px 14px}.content{padding:18px 13px 40px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.page-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.status{max-width:190px}}
+:root{--n:#10243b;--g:#d5a84f;--gl:#f4e6c8;--m:#667487;--l:#e6ebf1}
+*{box-sizing:border-box}body{margin:0;font:15px/1.8 Tajawal,"Segoe UI",Tahoma,sans-serif;background:#f6f8fb;color:#1d2938}
+a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+.w{width:min(960px,calc(100% - 32px));margin-inline:auto}
+header{background:var(--n);color:#fff}header .w{display:flex;align-items:center;justify-content:space-between;min-height:64px}
+.brand{font-weight:900;font-size:19px;color:var(--gl)}
+.btn{border:0;border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--g);color:#17283b;display:inline-block}
+.btn.o{background:transparent;color:inherit;border:1px solid rgba(160,160,160,.5);font-size:13px;padding:7px 12px}.btn:disabled{opacity:.6}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--l);border-radius:16px;padding:22px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stats div{background:#fff;border:1px solid var(--l);border-radius:14px;padding:12px 16px;color:var(--m);font-size:13px}.stats b{display:block;font-size:24px;color:var(--n)}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--l);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;color:var(--m);cursor:pointer}
+.tabs button.on{background:var(--n);color:#fff;border-color:var(--n)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.fg .f{grid-column:1/-1}
+label{display:block;font-weight:800;font-size:13px;margin:12px 0 5px;color:var(--n)}
+input,select,textarea{width:100%;border:1px solid #dce3eb;border-radius:11px;padding:11px 13px;font:inherit;background:#fbfcfe}
+.msg{font-size:13px;min-height:22px;margin:8px 0;color:#b42318}.msg.ok{color:#18794e}
+.bk{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--l);padding:11px 0}
+.bk:last-child{border:0}.bk b{color:var(--n);display:block}.bk small{color:var(--m)}
+.empty{text-align:center;color:var(--m);padding:24px}
+@media(max-width:600px){.fg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-  <div class="brand"><div class="brand-mark">س</div><div><strong>سودانس لاو</strong><small>لوحة التحكم والإدارة</small></div></div>
-  <div class="side-label">القائمة الرئيسية</div>
-  <nav class="nav" id="nav">
-    <button type="button" class="active" data-page="overview"><i>▦</i><span>نظرة عامة</span></button>
-    <button type="button" data-page="users"><i>♙</i><span>المستخدمون</span></button>
-    <button type="button" data-page="books"><i>▤</i><span>المكتبة والكتب</span></button>
-    <button type="button" data-page="visitors"><i>◉</i><span>الزوار والإحصائيات</span></button>
-    <button type="button" data-page="versions"><i>◷</i><span>إصدارات الموقع</span></button>
-    <button type="button" data-page="settings"><i>⚙</i><span>الإعدادات</span></button>
-  </nav>
-  <div class="side-bottom">لوحة إدارة منصة سودانس لاو<br><a href="index.html">العودة إلى الموقع الرئيسي ←</a></div>
-</aside>
-<main class="main">
-<header class="topbar"><div><div class="top-title" id="topTitle">نظرة عامة</div><div class="top-sub">إدارة منصة سودانس لاو ومتابعة محتواها</div></div><div class="top-actions"><span class="status" id="connectionStatus">● جارٍ التحقق من الصلاحية</span><div class="avatar" id="adminAvatar">م</div></div></header>
-<div class="content">
-<div class="notice" id="notice">جارٍ التحقق من جلسة الدخول وصلاحية المدير...</div>
-<section class="page active" id="page-overview">
-  <div class="page-head"><div><h1>مرحباً بك في لوحة الإدارة</h1><p>ملخص سريع لحالة المنصة ونشاطها.</p></div><button type="button" class="btn gold" id="addBookTop">＋ إضافة كتاب</button></div>
-  <div class="stats">
-    <div class="stat"><div class="stat-top">إجمالي الحسابات <span class="stat-icon">♙</span></div><strong id="statUsers">—</strong><small>الحسابات المسجلة في قاعدة البيانات</small></div>
-    <div class="stat"><div class="stat-top">الكتب والمصادر <span class="stat-icon">▤</span></div><strong id="statBooks">—</strong><small>الكتب المسجلة في قاعدة البيانات</small></div>
-    <div class="stat"><div class="stat-top">زيارات هذه النسخة <span class="stat-icon">◉</span></div><strong id="statVisits">0</strong><small>من هذا المتصفح فقط</small></div>
-    <div class="stat"><div class="stat-top">إصدارات مسجلة <span class="stat-icon">◷</span></div><strong id="statVersions">1</strong><small>سجل النسخ المحفوظ محلياً</small></div>
+<header><div class="w"><a class="brand" href="index.html">⚖ لوحة الإدارة</a><div style="display:flex;gap:8px"><a class="btn o" href="index.html">المكتبة</a><a class="btn o" href="profile.html">ملفي</a></div></div></header>
+<p class="msg" id="err" style="text-align:center;margin-top:40px"></p>
+<main class="w" id="app" hidden>
+  <div class="stats"><div>الأعضاء<b id="c1">0</b></div><div>الكتب<b id="c2">0</b></div><div>المجلدات<b id="c3">0</b></div></div>
+  <div class="tabs"><button class="on" data-t="bk">الكتب</button><button data-t="fd">المجلدات</button><button data-t="mb">الأعضاء</button></div>
+
+  <div id="p-bk">
+    <form class="card" id="bf" novalidate>
+      <div class="fg">
+        <div><label for="bt">عنوان الكتاب</label><input id="bt"></div>
+        <div><label for="ba">المؤلف</label><input id="ba"></div>
+        <div><label for="bfd">المجلد</label><select id="bfd"></select></div>
+        <div><label for="bu">رابط الكتاب (Drive أو أي رابط مباشر)</label><input id="bu" type="url" dir="ltr" placeholder="https://"></div>
+        <div class="f"><label for="bd">وصف مختصر (اختياري)</label><textarea id="bd" rows="2"></textarea></div>
+      </div>
+      <p class="msg" id="m1" role="status"></p><button class="btn">إضافة الكتاب</button>
+    </form>
+    <div class="card" id="bl"></div>
   </div>
-  <div class="grid2">
-    <div class="panel"><div class="panel-head"><h3>حركة الزيارات</h3><span class="muted">آخر 7 أيام — محلي</span></div><div class="bars" id="visitBars"><div class="empty">لا توجد بيانات زيارات مسجلة.</div></div></div>
-    <div class="panel"><div class="panel-head"><h3>إجراءات سريعة</h3></div><div class="tools"><button type="button" class="btn primary" id="quickAddBook">إضافة مصدر جديد</button><button type="button" class="btn light" data-go="users">عرض المستخدمين</button><button type="button" class="btn light" data-go="versions">إدارة الإصدارات</button></div><p class="muted" style="margin-top:18px">إدارة الحسابات والكتب مرتبطة بقاعدة بيانات المنصة.</p></div>
+
+  <div id="p-fd" hidden>
+    <form class="card" id="ff" novalidate>
+      <div class="fg"><div><label for="fn">اسم المجلد</label><input id="fn"></div><div><label for="fi">أيقونة (إيموجي)</label><input id="fi" value="📁" maxlength="4"></div>
+      <div class="f"><label for="fx">وصف</label><input id="fx"></div></div>
+      <p class="msg" id="m2" role="status"></p><button class="btn">إضافة المجلد</button>
+    </form>
+    <div class="card" id="fl"></div>
   </div>
-  <div class="panel" style="margin-top:17px"><div class="panel-head"><h3>أحدث الحسابات</h3><button type="button" class="btn light" data-go="users">عرض الكل</button></div><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>معرّف الحساب</th><th>تاريخ التسجيل</th><th>الحالة</th></tr></thead><tbody id="recentUsers"><tr><td colspan="4" class="empty">جارٍ تحميل البيانات.</td></tr></tbody></table></div></div>
-</section>
-<section class="page" id="page-users">
-  <div class="page-head"><div><h1>إدارة المستخدمين</h1><p>عرض الحسابات المسجلة في قاعدة البيانات.</p></div><button type="button" class="btn light" id="refreshUsers">↻ تحديث البيانات</button></div>
-  <div class="toolbar"><input id="userSearch" placeholder="ابحث بالاسم أو المعرّف..." style="border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:240px"></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>#</th><th>الاسم</th><th>معرّف الحساب</th><th>تاريخ التسجيل</th><th>الحالة</th></tr></thead><tbody id="usersTable"><tr><td colspan="5" class="empty">جارٍ تحميل البيانات.</td></tr></tbody></table></div></div>
-</section>
-<section class="page" id="page-books">
-  <div class="page-head"><div><h1>المكتبة والكتب</h1><p>إدارة بيانات المصادر التي تظهر في مكتبة المنصة.</p></div><button type="button" class="btn gold" id="addBookPage">＋ إضافة كتاب أو مصدر</button></div>
-  <div class="toolbar"><input id="bookSearch" placeholder="ابحث عن كتاب..." style="border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:230px"><select id="bookFilter" style="border:1px solid var(--line);border-radius:9px;padding:10px"><option value="">كل المجلدات</option><option>القانون المدني</option><option>القانون الجنائي</option><option>الشريعة الإسلامية</option><option>البحوث والمراجع العامة</option></select></div>
-  <div class="panel"><div class="table-wrap"><table><thead><tr><th>العنوان</th><th>المجلد</th><th>الملف</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="booksTable"></tbody></table></div><div class="empty" id="booksEmpty">لا توجد كتب مضافة حتى الآن.</div></div>
-</section>
-<section class="page" id="page-visitors">
-  <div class="page-head"><div><h1>الزوار والإحصائيات</h1><p>بيانات محلية على هذا المتصفح، وليست إحصاءات الموقع الكاملة.</p></div><button type="button" class="btn light" id="recordVisitButton">＋ تسجيل زيارة تجريبية</button></div>
-  <div class="stats">
-    <div class="stat"><div class="stat-top">إجمالي الزيارات <span class="stat-icon">◉</span></div><strong id="visitTotal">0</strong><small>على هذا المتصفح</small></div>
-    <div class="stat"><div class="stat-top">زيارات اليوم <span class="stat-icon">⌁</span></div><strong id="visitToday">0</strong><small>محلياً</small></div>
-    <div class="stat"><div class="stat-top">عدد الحسابات <span class="stat-icon">♙</span></div><strong id="visitUsers">—</strong><small>من قاعدة البيانات</small></div>
-    <div class="stat"><div class="stat-top">المصادر <span class="stat-icon">▤</span></div><strong id="visitBooks">—</strong><small>من قاعدة البيانات</small></div>
-  </div>
-  <div class="panel"><h3>تفاصيل الزيارات اليومية</h3><div class="bars" id="visitorBars"><div class="empty">لم تسجل زيارات محلية بعد.</div></div><p class="muted">هذه البيانات محلية ولا تمثل جميع زوار الموقع.</p></div>
-</section>
-<section class="page" id="page-versions">
-  <div class="page-head"><div><h1>إصدارات الموقع</h1><p>سجل نسخ المشروع مثل V1 وV2 وV3 وملاحظات كل إصدار.</p></div><button type="button" class="btn gold" id="addVersionButton">＋ تسجيل إصدار</button></div>
-  <div class="panel"><div class="panel-head"><h3>سجل الإصدارات</h3><span class="muted">سجل توثيقي محلي على هذا المتصفح</span></div><div id="versionsList"></div></div>
-</section>
-<section class="page" id="page-settings">
-  <div class="page-head"><div><h1>إعدادات لوحة الإدارة</h1><p>معلومات الاتصال والتخزين المستخدمين في المشروع.</p></div></div>
-  <div class="grid2">
-    <div class="panel"><h3>حالة الاتصال</h3><p class="muted" id="dbStatusText">جارٍ التحقق من الاتصال.</p><p class="muted">تخزين الملفات: law-books</p><p class="muted">مصدر الحسابات: Supabase Auth وprofiles</p><span class="badge gray" id="dbStatusBadge">قيد الفحص</span></div>
-    <div class="panel"><h3>معلومات المشروع</h3><div class="field"><label>اسم المنصة</label><input value="سودانس لاو" readonly></div><div class="field"><label>صفحة الموقع</label><input value="index.html" readonly></div><div class="field"><label>صفحة الإدارة</label><input value="admin.html" readonly></div></div>
-  </div>
-  <div class="panel" style="margin-top:17px"><h3>ملاحظات التشغيل</h3><ul class="muted"><li>فتح اللوحة يتطلب جلسة دخول صحيحة وحساباً يحمل دور admin في profiles.</li><li>الكتب وبياناتها تحفظ في جدول books.</li><li>ملفات PDF تحفظ في مساحة التخزين الخاصة law-books.</li><li>سجل الإصدارات والزيارات في هذه النسخة محلي على المتصفح.</li></ul><a class="btn light" href="index.html">العودة للموقع وتسجيل الدخول</a></div>
-</section>
-</div>
+
+  <div id="p-mb" hidden><div class="card" id="ml"></div></div>
 </main>
-</div>
 
-<div class="modal-back" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
-<div class="modal"><h3 id="bookModalTitle">إضافة كتاب أو مصدر</h3>
-<form id="bookForm">
-<input type="hidden" id="bookId">
-<div class="form-grid">
-  <div class="field full"><label for="bookTitle">عنوان الكتاب أو المصدر *</label><input id="bookTitle" required maxlength="140" placeholder="مثال: مبادئ القانون المدني"></div>
-  <div class="field"><label for="bookFolder">المجلد *</label><select id="bookFolder" required><option value="">اختر المجلد</option><option>القانون المدني</option><option>القانون الجنائي</option><option>الشريعة الإسلامية</option><option>البحوث والمراجع العامة</option></select></div>
-  <div class="field"><label for="bookAuthor">اسم المؤلف (اختياري)</label><input id="bookAuthor" maxlength="140" placeholder="اسم المؤلف"></div>
-  <div class="field full"><label for="bookFile">رفع ملف PDF (حتى 50 MB)</label><input id="bookFile" type="file" accept="application/pdf,.pdf"><label for="bookUrl" style="margin-top:10px">أو رابط خارجي اختياري</label><input id="bookUrl" type="url" placeholder="https://..."><small class="muted" id="existingFileNote"></small></div>
-  <div class="field full"><label><input id="bookPublished" type="checkbox" checked style="width:auto;margin-left:7px"> نشر الكتاب للمستخدمين</label></div>
-  <div class="field full"><label for="bookDescription">وصف مختصر</label><textarea id="bookDescription" rows="3" maxlength="2000" placeholder="نبذة عن المصدر"></textarea></div>
-</div>
-<p class="muted">اختر ملف PDF أو أدخل رابطاً خارجياً. عند اختيار ملف جديد سيُستخدم الملف بدلاً من الرابط.</p>
-<div class="save-progress" id="saveProgress" role="status" aria-live="polite">
-  <div class="progress-head"><span id="progressStage">جارٍ تجهيز الحفظ...</span><strong id="progressPercent">0%</strong></div>
-  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  <div class="progress-detail"><span id="progressDetail">لم يبدأ الحفظ بعد</span><span>الوقت المستغرق: <b id="progressElapsed">00:00</b></span></div>
-</div>
-<div class="modal-actions"><button class="btn primary" id="saveBookButton" type="submit">حفظ المصدر</button><button class="btn light" type="button" data-close="bookModal">إلغاء</button></div>
-</form></div></div>
-
-<div class="modal-back" id="versionModal" role="dialog" aria-modal="true" aria-labelledby="versionModalTitle">
-<div class="modal"><h3 id="versionModalTitle">تسجيل إصدار جديد</h3><form id="versionForm">
-<div class="form-grid"><div class="field"><label for="versionName">رقم الإصدار *</label><input id="versionName" required maxlength="30" placeholder="V2.0"></div><div class="field"><label for="versionDate">تاريخ الإصدار</label><input id="versionDate" type="date"></div><div class="field full"><label for="versionNotes">ملاحظات التحديث</label><textarea id="versionNotes" rows="4" placeholder="ما الجديد في هذا الإصدار؟"></textarea></div></div>
-<div class="modal-actions"><button class="btn primary" type="submit">حفظ الإصدار</button><button class="btn light" type="button" data-close="versionModal">إلغاء</button></div>
-</form></div></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-'use strict';
-(() => {
-const SUPABASE_URL = 'https://apanmhqhhhaafklpzdud.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_1DDVgADmMrzil43l5h-KKQ_okJ7CZqj';
-const $ = id => document.getElementById(id);
-const KEYS = {versions:'sudanslaw_versions_v1', visits:'sudanslaw_local_visits_v1'};
-let supabase = null, adminUser = null, adminProfiles = [], adminBooks = [], busy = false, adminInitPromise = null;
+/* ===== الإعداد: نفس المفتاح المستخدم في index.html ===== */
+const SB_URL='https://apanmhqhhhaafklpzdud.supabase.co';
+const SB_KEY='PASTE_YOUR_PUBLISHABLE_KEY_HERE';
+/* ====================================================== */
+const db=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?new Date(d).toLocaleDateString('ar',{year:'numeric',month:'short',day:'numeric'}):'';
+let folders=[],books=[],members=[];
 
-const safeRead = (key, fallback) => { try { const raw=localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } };
-function safeSave(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { setNotice('تعذر الحفظ المحلي في هذا المتصفح. تحقق من مساحة التخزين.', 'error'); return false; } }
-const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const formatDate = value => { if(!value) return '—'; const d=new Date(value); return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('ar-EG'); };
-
-
-let saveStartedAt=0, saveTimer=null;
-function formatElapsed(ms){
-  const total=Math.floor(ms/1000), mins=Math.floor(total/60), secs=total%60;
-  return String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+function render(){
+ $('#c1').textContent=members.length;$('#c2').textContent=books.length;$('#c3').textContent=folders.length;
+ $('#bfd').innerHTML=folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+ const fname=id=>folders.find(f=>f.id===id)?.name||'—';
+ $('#bl').innerHTML=books.map(b=>`<div class="bk"><div style="min-width:0"><b>${esc(b.title)}</b><small>${esc(b.author||'—')} · ${esc(fname(b.folder_id))}</small></div><button class="btn o" data-delb="${esc(b.id)}" style="color:#b42318">حذف</button></div>`).join('')||'<p class="empty">لا توجد كتب بعد. أضف أول كتاب من النموذج أعلاه.</p>';
+ $('#fl').innerHTML=folders.map(f=>`<div class="bk"><div><b>${esc(f.icon||'📁')} ${esc(f.name)}</b><small>${esc(f.description||'')} · ${books.filter(b=>b.folder_id===f.id).length} كتاب</small></div><button class="btn o" data-delf="${esc(f.id)}" style="color:#b42318">حذف</button></div>`).join('')||'<p class="empty">لا توجد مجلدات.</p>';
+ $('#ml').innerHTML=members.map(m=>`<div class="bk"><div><b>${esc(m.full_name||'—')}${m.role==='admin'?' · مدير':''}</b><small dir="ltr" style="display:block;text-align:right">${esc(m.email||'')}</small></div><small>${fmt(m.created_at)}</small></div>`).join('')||'<p class="empty">لا يوجد أعضاء.</p>';
 }
-function startSaveProgress(){
-  saveStartedAt=Date.now();
-  $('saveProgress').classList.add('show');
-  $('progressFill').classList.remove('progress-indeterminate');
-  updateSaveProgress(5,'جارٍ تجهيز بيانات الكتاب...','بدء عملية الحفظ');
-  $('progressElapsed').textContent='00:00';
-  if(saveTimer)clearInterval(saveTimer);
-  saveTimer=setInterval(()=>$('progressElapsed').textContent=formatElapsed(Date.now()-saveStartedAt),1000);
+async function load(){
+ const[f,b,m]=await Promise.all([db.from('folders').select('*').order('sort'),db.from('books').select('*').order('created_at',{ascending:false}),db.from('profiles').select('*').order('created_at',{ascending:false})]);
+ const e=f.error||b.error||m.error;if(e)return alert('تعذّر التحميل: '+e.message);
+ folders=f.data;books=b.data;members=m.data;render();
 }
-function updateSaveProgress(percent,stage,detail,indeterminate=false){
-  $('progressStage').textContent=stage;
-  $('progressPercent').textContent=indeterminate?'...':percent+'%';
-  $('progressDetail').textContent=detail;
-  const fill=$('progressFill');
-  fill.style.width=indeterminate?'38%':percent+'%';
-  fill.classList.toggle('progress-indeterminate',!!indeterminate);
+async function init(){
+ const err=$('#err');
+ if(SB_KEY.startsWith('PASTE')){err.textContent='ضع مفتاح Supabase في أعلى كود الملف (SB_KEY).';return}
+ const{data:{session}}=await db.auth.getSession();
+ if(!session)return location.replace('index.html');
+ const p=await db.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+ if(p.error){err.textContent='تعذّر التحقق من الصلاحية: '+p.error.message+' — شغّل ملف supabase-setup.sql أولاً.';return}
+ if(p.data?.role!=='admin'){err.innerHTML='هذه الصفحة للمديرين فقط. <a href="index.html" style="text-decoration:underline">العودة للمكتبة</a>';return}
+ err.textContent='';$('#app').hidden=false;await load();
 }
-function finishSaveProgress(success){
-  if(saveTimer){clearInterval(saveTimer);saveTimer=null;}
-  if(success){
-    updateSaveProgress(100,'اكتمل الحفظ بنجاح','تم تأكيد حفظ بيانات الكتاب على المنصة');
-  }else{
-    $('progressStage').textContent='توقفت عملية الحفظ';
-    $('progressPercent').textContent='—';
-    $('progressDetail').textContent='راجع رسالة الخطأ الظاهرة أعلى الصفحة';
-    $('progressFill').classList.remove('progress-indeterminate');
-  }
-  $('progressElapsed').textContent=formatElapsed(Date.now()-saveStartedAt);
-}
-function resetSaveProgress(){
-  if(saveTimer){clearInterval(saveTimer);saveTimer=null;}
-  $('saveProgress').classList.remove('show');
-  $('progressFill').classList.remove('progress-indeterminate');
-  $('progressFill').style.width='0%';
-}
-
-function setNotice(message, type='info') { const el=$('notice'); el.textContent=message; el.className='notice'+(type==='error'?' error':type==='success'?' success':''); }
-function setStatus(message, connected=false) {
-  $('connectionStatus').textContent=message; $('dbStatusText').textContent=message;
-  $('dbStatusBadge').textContent=connected?'متصل':'غير متصل'; $('dbStatusBadge').className='badge '+(connected?'':'gray');
-}
-function friendlyError(error) {
-  const m=String(error?.message||error||'');
-  if(/row.level security|permission denied|not allowed/i.test(m)) return 'رفضت قاعدة البيانات العملية بسبب الصلاحيات. راجع سياسات RLS ودور المدير.';
-  if(/failed to fetch|network|load failed/i.test(m)) return 'تعذر الاتصال بالإنترنت أو بخدمة Supabase. تحقق من الاتصال ثم أعد المحاولة.';
-  if(/duplicate key/i.test(m)) return 'هذا السجل موجود مسبقاً. حدّث الصفحة وحاول مرة أخرى.';
-  if(/jwt|token|session|not authenticated/i.test(m)) return 'انتهت جلسة الدخول أو لم يتم تسجيل الدخول. ارجع للموقع الرئيسي وسجّل الدخول بحساب المدير.';
-  return m || 'حدث خطأ غير متوقع. افتح تفاصيل المتصفح لمعرفة السبب.';
-}
-function openModal(id) { const el=$(id); if(el) el.classList.add('show'); }
-function closeModal(id) { const el=$(id); if(el) el.classList.remove('show'); }
-function go(name) {
-  const target=$('page-'+name); if(!target) return;
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); target.classList.add('active');
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
-  const labels={overview:'نظرة عامة',users:'المستخدمون',books:'المكتبة والكتب',visitors:'الزوار والإحصائيات',versions:'إصدارات الموقع',settings:'الإعدادات'};
-  $('topTitle').textContent=labels[name]||'لوحة الإدارة';
-  if(name==='users') renderUsers(); if(name==='books') renderBooks(); if(name==='versions') renderVersions(); if(name==='visitors') renderVisits();
-}
-function getVisits() {
-  const v=safeRead(KEYS.visits,{total:0,days:{}});
-  return v&&typeof v==='object'?{total:Number(v.total)||0,days:v.days&&typeof v.days==='object'?v.days:{}}:{total:0,days:{}};
-}
-function recordVisit() {
-  const v=getVisits(), day=new Date().toISOString().slice(0,10); v.total++; v.days[day]=(Number(v.days[day])||0)+1;
-  if(safeSave(KEYS.visits,v)){renderOverview();renderVisits();setNotice('تم تسجيل زيارة تجريبية على هذا المتصفح فقط.','success');}
-}
-function renderUsers() {
-  const body=$('usersTable'); const q=$('userSearch').value.trim().toLowerCase();
-  const rows=adminProfiles.filter(u=>(String(u.full_name||'')+' '+String(u.id||'')+' '+String(u.role||'')).toLowerCase().includes(q));
-  body.innerHTML=rows.length?rows.map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.full_name||'—')}</td><td dir="ltr">${esc(u.id)}</td><td>${formatDate(u.created_at)}</td><td><span class="badge ${u.role==='admin'?'gold-b':'gray'}">${u.role==='admin'?'مدير':'مستخدم'}</span></td></tr>`).join(''):'<tr><td colspan="5" class="empty">لا توجد حسابات مطابقة أو لم تُحمّل البيانات.</td></tr>';
-}
-function renderRecent() {
-  $('recentUsers').innerHTML=adminProfiles.slice(0,5).map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td dir="ltr">${esc(u.id)}</td><td>${formatDate(u.created_at)}</td><td><span class="badge ${u.role==='admin'?'gold-b':'gray'}">${u.role==='admin'?'مدير':'مستخدم'}</span></td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد حسابات أو لم تُحمّل البيانات.</td></tr>';
-}
-function renderBooks() {
-  const q=$('bookSearch').value.trim().toLowerCase(), folder=$('bookFilter').value;
-  const rows=adminBooks.filter(b=>(String(b.title||'')+' '+String(b.author||'')).toLowerCase().includes(q)&&(!folder||b.folder===folder));
-  $('booksTable').innerHTML=rows.map(b=>`<tr><td><b>${esc(b.title)}</b><br><span class="muted">${esc(b.author||'')}</span></td><td>${esc(b.folder||'—')}</td><td>${b.storage_path?'<span class="badge">ملف PDF</span>':b.url?'<span class="badge gray">رابط خارجي</span>':'<span class="badge gray">لا يوجد</span>'}</td><td><span class="badge ${b.is_published?'':'gray'}">${b.is_published?'منشور':'غير منشور'}</span></td><td><div class="tools"><button type="button" class="btn light" data-edit-book="${esc(b.id)}">تعديل</button><button type="button" class="btn danger" data-delete-book="${esc(b.id)}">حذف</button></div></td></tr>`).join('');
-  $('booksEmpty').style.display=rows.length?'none':'block';
-}
-function openBookModal(book=null) {
-  resetSaveProgress();
-  $('bookForm').reset(); $('bookId').value=book?.id||''; $('bookModalTitle').textContent=book?'تعديل بيانات المصدر':'إضافة كتاب أو مصدر';
-  $('existingFileNote').textContent=book?.storage_path?'يوجد ملف PDF محفوظ حالياً. اترك اختيار الملف فارغاً للاحتفاظ به، أو أدخل رابطاً خارجياً لاستبداله.':'';
-  if(book){$('bookTitle').value=book.title||'';$('bookFolder').value=book.folder||'';$('bookAuthor').value=book.author||'';$('bookUrl').value=book.url||'';$('bookDescription').value=book.description||'';$('bookPublished').checked=!!book.is_published;}
-  openModal('bookModal');
-}
-function renderVersions() {
-  let list=safeRead(KEYS.versions,[]); if(!Array.isArray(list)) list=[];
-  if(!list.length){list=[{id:'initial',name:'V1.0',date:'',notes:'الإصدار الأولي للوحة الإدارة والموقع.',createdAt:new Date().toISOString()}];safeSave(KEYS.versions,list);}
-  $('versionsList').innerHTML=list.map((v,i)=>`<div class="version-card"><div><strong>${esc(v.name||'إصدار')}</strong> ${i===0?'<span class="version-current">أحدث إصدار مسجل</span>':''}<p>${formatDate(v.date||v.createdAt)} — ${esc(v.notes||'لا توجد ملاحظات')}</p></div><span class="badge gray">${i===0?'الأحدث':'سجل'}</span></div>`).join('');
-}
-function renderBars(id,days) {
-  const el=$(id), keys=Object.keys(days).sort().slice(-7);
-  if(!keys.length){el.innerHTML='<div class="empty">لا توجد بيانات زيارات مسجلة.</div>';return;}
-  const max=Math.max(1,...keys.map(k=>Number(days[k])||0));
-  el.innerHTML=keys.map(k=>`<div class="bar-col"><div class="bar" style="height:${Math.max(4,((Number(days[k])||0)/max)*112)}px"></div><small>${esc(k.slice(5))}</small></div>`).join('');
-}
-function renderVisits() {
-  const v=getVisits(),today=new Date().toISOString().slice(0,10);
-  $('visitTotal').textContent=v.total;$('visitToday').textContent=Number(v.days[today])||0;$('visitUsers').textContent=adminProfiles.length;$('visitBooks').textContent=adminBooks.length;
-  renderBars('visitorBars',v.days);
-}
-function renderOverview() {
-  const v=getVisits(),versions=safeRead(KEYS.versions,[]);
-  $('statUsers').textContent=adminProfiles.length;$('statBooks').textContent=adminBooks.length;$('statVisits').textContent=v.total;$('statVersions').textContent=Math.max(1,Array.isArray(versions)?versions.length:0);
-  renderRecent();renderBars('visitBars',v.days);
-}
-function renderAll(){renderOverview();renderUsers();renderBooks();renderVersions();renderVisits();}
-
-async function loadProfiles() {
-  const {data,error}=await supabase.from('profiles').select('id,full_name,role,created_at').order('created_at',{ascending:false});
-  if(error) throw error; adminProfiles=Array.isArray(data)?data:[];
-}
-async function loadAdminBooks() {
-  // الأعمدة هنا مطابقة للأعمدة التي تقرؤها المكتبة الرئيسية.
-  const {data,error}=await supabase.from('books').select('id,title,folder,author,url,description,storage_path,is_published').order('title',{ascending:true});
-  if(error) throw error; adminBooks=Array.isArray(data)?data:[];
-}
-async function refresh() {
-  if(!supabase||!adminUser){setNotice('لا توجد جلسة مدير معتمدة. ارجع للموقع الرئيسي وسجّل الدخول بحساب المدير ثم افتح لوحة الإدارة.','error');return;}
-  try{await Promise.all([loadProfiles(),loadAdminBooks()]);renderAll();setNotice('تم تحديث بيانات المستخدمين والكتب من قاعدة البيانات.','success');}
-  catch(error){setNotice('تعذر تحديث البيانات: '+friendlyError(error),'error');console.error('Admin refresh:',error);}
-}
-async function removeStoredFile(path) {
-  if(!path||!supabase)return;
-  const {error}=await supabase.storage.from('law-books').remove([path]);
-  if(error)console.warn('تعذر حذف ملف التخزين القديم:',error);
-}
-function makeId() {
-  if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();
-  return 'book-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
-}
-async function saveBook(event) {
-  event.preventDefault();
-  if(busy)return;
-  const button=$('saveBookButton');
-  if(adminInitPromise) await adminInitPromise;
-  if(!supabase||!adminUser){setNotice('لم يتم اعتماد جلسة المدير بعد. ارجع للموقع الرئيسي وسجّل الدخول بحساب المدير، ثم أعد فتح لوحة الإدارة.','error');return;}
-  const title=$('bookTitle').value.trim(), folder=$('bookFolder').value, url=$('bookUrl').value.trim(), file=$('bookFile').files[0]||null;
-  if(!title||!folder){setNotice('أكمل عنوان المصدر والمجلد أولاً.','error');return;}
-  if(!file&&!url&&!$('bookId').value){setNotice('اختر ملف PDF أو أدخل رابطاً خارجياً قبل الحفظ.','error');return;}
-  if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch(_){setNotice('الرابط غير صحيح. استخدم رابطاً يبدأ بـ https:// أو http://','error');return;}}
-  if(file){const isPdf=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf');if(!isPdf){setNotice('الملف المختار ليس PDF.','error');return;}if(file.size>50*1024*1024){setNotice('حجم الملف أكبر من الحد المسموح وهو 50 MB.','error');return;}}
-  busy=true;button.disabled=true;button.textContent='جارٍ الحفظ...';
-  startSaveProgress();
-  let uploadedPath=null, savedSuccessfully=false;
-  try{
-    const oldId=$('bookId').value, old=adminBooks.find(b=>String(b.id)===String(oldId));
-    const id=oldId||makeId();
-    let storagePath=old?.storage_path||null, finalUrl=url||null;
-    if(file){
-      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-      storagePath=`${id}/${Date.now()}-${safeName}`;
-      updateSaveProgress(12,'جارٍ رفع ملف PDF...','يتم إرسال الملف إلى مساحة التخزين؛ نسبة الرفع التفصيلية غير متاحة من واجهة التخزين الحالية',true);
-      const {error:uploadError}=await supabase.storage.from('law-books').upload(storagePath,file,{contentType:'application/pdf',upsert:false});
-      if(uploadError)throw uploadError;
-      uploadedPath=storagePath;finalUrl=null;
-      updateSaveProgress(72,'اكتمل رفع الملف','تم رفع ملف PDF، جارٍ حفظ بياناته');
-    }else{
-      updateSaveProgress(35,'جارٍ تجهيز رابط المصدر','لا يوجد ملف PDF جديد لرفعه');
-    }
-    if(!file)updateSaveProgress(65,'جارٍ حفظ بيانات المصدر','إرسال بيانات الكتاب إلى قاعدة البيانات');
-    else updateSaveProgress(82,'جارٍ حفظ بيانات المصدر','إرسال بيانات الكتاب بعد اكتمال رفع الملف');
-
-    const record={id,title,folder,author:$('bookAuthor').value.trim()||null,url:finalUrl,description:$('bookDescription').value.trim()||null,storage_path:storagePath,is_published:$('bookPublished').checked};
-    const {error:saveError}=await supabase.from('books').upsert(record,{onConflict:'id'});
-    if(saveError)throw saveError;
-
-    if(old?.storage_path&&old.storage_path!==storagePath)await removeStoredFile(old.storage_path);
-    updateSaveProgress(94,'تم حفظ بيانات الكتاب','جارٍ تحديث قائمة الكتب للتأكد من ظهور السجل');
-    await refresh();
-    savedSuccessfully=true;
-    finishSaveProgress(true);
-    setNotice('تم حفظ المصدر بنجاح. '+(record.is_published?'وهو محدد للنشر في المكتبة.':'تم حفظه كمسودة غير منشورة.'),'success');
-    setTimeout(()=>{closeModal('bookModal');$('bookForm').reset();resetSaveProgress();},1200);
-  }catch(error){
-    if(uploadedPath)await removeStoredFile(uploadedPath);
-    finishSaveProgress(false);
-    setNotice('لم يكتمل حفظ المصدر: '+friendlyError(error),'error');
-    console.error('Save book failed:',error);
-  }finally{
-    busy=false;button.disabled=false;button.textContent='حفظ المصدر';
-  }
-}
-async function deleteBook(id) {
-  const book=adminBooks.find(b=>String(b.id)===String(id));if(!book||!supabase||!adminUser)return;
-  if(!window.confirm('هل تريد حذف هذا المصدر وملف PDF المرتبط به من المنصة؟'))return;
-  try{
-    const {error}=await supabase.from('books').delete().eq('id',id);if(error)throw error;
-    if(book.storage_path)await removeStoredFile(book.storage_path);
-    await refresh();setNotice('تم حذف المصدر.','success');
-  }catch(error){setNotice('تعذر حذف المصدر: '+friendlyError(error),'error');}
-}
-function saveVersion(event) {
-  event.preventDefault();const list=safeRead(KEYS.versions,[]);
-  if(!Array.isArray(list))throw new Error('سجل الإصدارات المحلي غير صالح.');
-  list.unshift({id:'v'+Date.now(),name:$('versionName').value.trim(),date:$('versionDate').value,notes:$('versionNotes').value.trim(),createdAt:new Date().toISOString()});
-  if(safeSave(KEYS.versions,list)){closeModal('versionModal');$('versionForm').reset();renderVersions();renderOverview();setNotice('تم حفظ الإصدار محلياً على هذا المتصفح.','success');}
-}
-function bindEvents() {
-  document.querySelectorAll('.nav button[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-  $('addBookTop').addEventListener('click',()=>openBookModal());$('quickAddBook').addEventListener('click',()=>{go('books');openBookModal();});$('addBookPage').addEventListener('click',()=>openBookModal());
-  $('refreshUsers').addEventListener('click',refresh);
-  $('addVersionButton').addEventListener('click',()=>{$('versionForm').reset();$('versionDate').value=new Date().toISOString().slice(0,10);openModal('versionModal');});
-  $('recordVisitButton').addEventListener('click',recordVisit);$('userSearch').addEventListener('input',renderUsers);$('bookSearch').addEventListener('input',renderBooks);$('bookFilter').addEventListener('change',renderBooks);
-  $('bookForm').addEventListener('submit',saveBook);$('versionForm').addEventListener('submit',e=>{try{saveVersion(e);}catch(error){setNotice(friendlyError(error),'error');}});
-  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
-  document.querySelectorAll('.modal-back').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-back.show').forEach(m=>closeModal(m.id));});
-  $('booksTable').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-book]'),del=e.target.closest('[data-delete-book]');if(edit){const book=adminBooks.find(b=>String(b.id)===edit.dataset.editBook);if(book)openBookModal(book);}if(del)deleteBook(del.dataset.deleteBook);});
-}
-async function initializeAdmin() {
-  renderAll();
-  if(!window.supabase||typeof window.supabase.createClient!=='function'){
-    setStatus('● مكتبة الاتصال غير محملة',false);
-    setNotice('لم يتم تحميل مكتبة Supabase. تحقق من الإنترنت أو أعد تحميل الصفحة.','error');return;
-  }
-  try{
-    supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-    if(sessionError)throw sessionError;
-    if(!sessionData?.session?.user){
-      adminUser=null;setStatus('● غير مسجل الدخول',false);
-      setNotice('لا توجد جلسة دخول محفوظة في هذا المتصفح. افتح index.html، سجّل الدخول بحساب المدير، ثم ارجع إلى admin.html.','error');return;
-    }
-    const {data:userData,error:userError}=await supabase.auth.getUser();
-    if(userError)throw userError;
-    if(!userData?.user)throw new Error('انتهت جلسة الدخول. سجّل الدخول مجدداً من الموقع الرئيسي.');
-    const {data:profile,error:profileError}=await supabase.from('profiles').select('role,full_name').eq('id',userData.user.id).maybeSingle();
-    if(profileError)throw profileError;
-    if(!profile||profile.role!=='admin')throw new Error('الحساب مسجل الدخول لكنه لا يحمل دور admin في جدول profiles.');
-    adminUser=userData.user;$('adminAvatar').textContent=(profile.full_name||'م').trim().charAt(0)||'م';
-    setStatus('● متصل — مدير',true);setNotice('تم التحقق من جلسة المدير بنجاح. يمكنك الآن إدارة الكتب والمستخدمين.','success');
-    await refresh();
-  }catch(error){
-    adminUser=null;setStatus('● تعذر التحقق من المدير',false);
-    setNotice('تعذر تهيئة لوحة الإدارة: '+friendlyError(error),'error');
-    console.error('Admin initialization error:',error);
-  }
-}
-bindEvents();
-adminInitPromise = initializeAdmin();
-})();
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-t],[data-delb],[data-delf]');if(!t)return;
+ if(t.dataset.t){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b===t));
+  for(const k of['bk','fd','mb'])$('#p-'+k).hidden=k!==t.dataset.t;return}
+ const isB=!!t.dataset.delb;
+ if(!confirm(isB?'حذف هذا الكتاب نهائياً؟':'حذف المجلد وكل كتبه نهائياً؟'))return;
+ t.disabled=true;
+ const{error}=await db.from(isB?'books':'folders').delete().eq('id',t.dataset.delb||t.dataset.delf);
+ if(error){t.disabled=false;return alert('تعذّر الحذف: '+error.message)}
+ load();
+});
+$('#bf').addEventListener('submit',async e=>{
+ e.preventDefault();const m=$('#m1');m.className='msg';
+ const title=$('#bt').value.trim(),url=$('#bu').value.trim(),folder_id=$('#bfd').value;
+ if(!title)return m.textContent='اكتب عنوان الكتاب.';
+ if(!folder_id)return m.textContent='أنشئ مجلداً أولاً من تبويب المجلدات.';
+ if(!/^https?:\/\/\S+$/i.test(url))return m.textContent='الرابط يجب أن يبدأ بـ https://';
+ const{error}=await db.from('books').insert({title,url,folder_id,author:$('#ba').value.trim()||null,description:$('#bd').value.trim()||null});
+ if(error)return m.textContent='تعذّرت الإضافة: '+error.message;
+ e.target.reset();m.className='msg ok';m.textContent='تمت إضافة الكتاب.';load();
+});
+$('#ff').addEventListener('submit',async e=>{
+ e.preventDefault();const m=$('#m2');m.className='msg';
+ const name=$('#fn').value.trim();if(!name)return m.textContent='اكتب اسم المجلد.';
+ const{error}=await db.from('folders').insert({name,icon:$('#fi').value.trim()||'📁',description:$('#fx').value.trim()||null,sort:folders.length+1});
+ if(error)return m.textContent='تعذّرت الإضافة: '+error.message;
+ e.target.reset();$('#fi').value='📁';m.className='msg ok';m.textContent='تمت إضافة المجلد.';load();
+});
+init();
 </script>
 </body>
 </html>
